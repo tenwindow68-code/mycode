@@ -1,3 +1,4 @@
+// Last update 30 nov 2026-12:20 pm
 
 <?php
 defined('MOODLE_INTERNAL') || die();
@@ -398,8 +399,6 @@ try {
 
     return false;
 }
-
-
     // Preserve existing metadata.
     $oldrecord = $this->get_file_submission($submissionid);
 
