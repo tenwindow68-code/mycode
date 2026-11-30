@@ -1,4 +1,4 @@
-// Last update 30 nov 2026-12:20 pm
+// Last update 30 nov 2026-02:00 pm
 
 <?php
 defined('MOODLE_INTERNAL') || die();
@@ -362,6 +362,28 @@ public function save(stdClass $submission, stdClass $data) {
     $courseid = (int)$this->assignment->get_course()->id;
     $assignmentid = (int)$cm->instance;
 
+    
+    
+        // Check Turnitin settings using the Moodle course module ID.
+        $turnitinenabled = false;
+        $turnitincheckfailed = false;
+
+        try {
+            $turnitinenabled = turnitin_bridge::is_enabled(
+                (int)$cm->id
+            );
+        } catch (\Throwable $e) {
+
+            $turnitincheckfailed = true;
+
+            error_log(
+                'TURNITIN CONFIGURATION CHECK FAILED: ' .
+                $e->getMessage()
+            );
+        }
+
+
+
     // Generate storage key.
     try {
         $randomname = bin2hex(random_bytes(16)) . '.blob';
@@ -430,26 +452,22 @@ try {
     $record->filesize = $filesize;
     $record->mimetype = $mimetype;
 
-    $record->turnitinlastchecked =
+    
+/*
+ * A new uploaded file is a new Turnitin submission attempt.
+ * Do not preserve the previous file's pathnamehash.
+ */
+        $record->turnitinlastchecked =
         $oldrecord->turnitinlastchecked ?? '';
-
-    $record->turnitinpathnamehash =
-        $oldrecord->turnitinpathnamehash ?? '';
-
-    $record->moodleitemid =
-        $oldrecord->moodleitemid ?? '';
-
-    $record->turnitinstatus =
-        $oldrecord->turnitinstatus ?? 'pending';
-
-    $record->timemodified = $now;
-
-    if ($oldrecord) {
-        $record->id = $oldrecord->id;
-        $record->timecreated = $oldrecord->timecreated;
-    } else {
-        $record->timecreated = $now;
-    }
+        $record->turnitinpathnamehash = '';
+        $record->moodleitemid = '';
+        if ($turnitincheckfailed) {
+            $record->turnitinstatus = 'check_failed';
+        } else if ($turnitinenabled) {
+            $record->turnitinstatus = 'pending';
+        } else {
+            $record->turnitinstatus = 'disabled';
+        }
 
     /*
      * Save initial metadata before Turnitin processing.
@@ -487,6 +505,52 @@ try {
     /*
      * Process Turnitin after metadata exists.
      */
+    
+
+/*
+ * Process Turnitin after Azure upload and metadata saving.
+ *
+ * Turnitin must never cancel a successful Azure submission.
+ */
+
+if (!isset($turnitincheckfailed)) {
+    $turnitincheckfailed = false;
+}
+
+if (!isset($turnitinenabled)) {
+    $turnitinenabled = false;
+}
+
+if ($turnitincheckfailed) {
+
+    error_log(
+        'TURNITIN SKIPPED: Configuration check failed.'
+    );
+
+} else if (!$turnitinenabled) {
+
+    // Turnitin disabled: Azure submission remains successful.
+    error_log(
+        'TURNITIN SKIPPED: Disabled for this assignment.'
+    );
+
+    try {
+        $DB->set_field(
+            'assignsubmission_externalstorage',
+            'turnitinstatus',
+            'disabled',
+            ['submission' => $submissionid]
+        );
+    } catch (\Throwable $e) {
+        error_log(
+            'TURNITIN STATUS UPDATE FAILED: ' .
+            $e->getMessage()
+        );
+    }
+
+} else {
+
+    // Turnitin enabled: attempt secondary Moodle file creation.
     try {
 
         $pathnamehash = turnitin_bridge::submit(
@@ -495,6 +559,12 @@ try {
             $upload['tmp_name'],
             $filename
         );
+
+        if (empty($pathnamehash)) {
+            throw new \moodle_exception(
+                'Turnitin bridge returned an empty pathnamehash'
+            );
+        }
 
         $DB->set_field(
             'assignsubmission_externalstorage',
@@ -513,8 +583,12 @@ try {
         $DB->set_field(
             'assignsubmission_externalstorage',
             'turnitinlastchecked',
-            (string)time(),
+            time(),
             ['submission' => $submissionid]
+        );
+
+        error_log(
+            'TURNITIN EVENT TRIGGERED: ' . $pathnamehash
         );
 
     } catch (\Throwable $e) {
@@ -523,6 +597,7 @@ try {
             'TURNITIN BRIDGE ERROR: ' . $e->getMessage()
         );
 
+        // Do not allow Turnitin errors to cancel Azure submission.
         try {
             $DB->set_field(
                 'assignsubmission_externalstorage',
@@ -532,11 +607,12 @@ try {
             );
         } catch (\Throwable $dbe) {
             error_log(
-                'TURNITIN STATUS UPDATE ERROR: ' .
+                'TURNITIN DATABASE UPDATE ERROR: ' .
                 $dbe->getMessage()
             );
         }
     }
+}
 
     /*
      * Delete previous blob only after successful metadata save.
