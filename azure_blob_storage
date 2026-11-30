@@ -157,15 +157,39 @@ return $client;
      * @param string $blobname Azure blob name.
      * @return resource
      */
-   public static function download(string $blobname) {
+ public static function download(string $blobname) {
+
     $client = self::get_client();
 
-    $result = $client->getBlob(
-        self::get_container(),
-        $blobname
-    );
+    $container = self::get_container();
 
-    return $result->getContentStream();
+    try {
+
+        $result = $client->getBlob(
+            $container,
+            $blobname
+        );
+
+        $stream = $result->getContentStream();
+
+        if (!is_resource($stream)) {
+            throw new \moodle_exception(
+                'Unable to retrieve Azure blob stream'
+            );
+        }
+
+        return $stream;
+
+    } catch (\Throwable $e) {
+
+        error_log(
+            'Azure Blob Download Error: ' . $e->getMessage()
+        );
+
+        throw new \moodle_exception(
+            'Unable to download file from Azure Storage'
+        );
+    }
 }
     /**
      * Delete a blob.
@@ -173,12 +197,35 @@ return $client;
      * @param string $blobname Azure blob name.
      * @return void
      */
-    public static function delete(string $blobname): void {
-        $client = self::get_client();
+//    public static function delete(string $blobname): void {
+//        $client = self::get_client();
+//
+//        $client->deleteBlob(
+//            self::get_container(),
+//            $blobname
+//        );
+//    }
+public static function delete(string $blobname): void {
+
+    $client = self::get_client();
+
+    try {
 
         $client->deleteBlob(
             self::get_container(),
             $blobname
         );
+
+    } catch (\Throwable $e) {
+
+        if (strpos($e->getMessage(), 'BlobNotFound') !== false ||
+            strpos($e->getMessage(), '404') !== false) {
+
+            // Blob is already absent. Cleanup is complete.
+            return;
+        }
+
+        throw $e;
     }
+}
 }
