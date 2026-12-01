@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/assign/submission/externalstorage/db"
-       VERSION="20261102"
-       COMMENT="XMLDB file for external storage assignment submission plugin">
+<XMLDB PATH="mod/assign/submission/externalstorage/db" VERSION="2026120101" COMMENT="XMLDB file for external storage assignment submission plugin">
     <TABLES>
-        <TABLE NAME="assignsubmission_externalstorage"
-               COMMENT="Metadata for assignment files stored outside Moodledata">
+        <TABLE NAME="assignsubmission_externalstorage" COMMENT="Metadata for assignment files stored outside Moodledata">
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
                 <FIELD NAME="assignment" TYPE="int" LENGTH="10" NOTNULL="true"/>
@@ -14,6 +11,9 @@
                 <FIELD NAME="storagekey" TYPE="char" LENGTH="512" NOTNULL="true"/>
                 <FIELD NAME="filesize" TYPE="int" LENGTH="20" NOTNULL="true" DEFAULT="0"/>
                 <FIELD NAME="mimetype" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="application/octet-stream"/>
+                <FIELD NAME="turnitinpathnamehash" TYPE="char" LENGTH="255" NOTNULL="false"/>
+                <FIELD NAME="turnitinstatus" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="disabled"/>
+                <FIELD NAME="turnitinlastchecked" TYPE="int" LENGTH="10" NOTNULL="false"/>
                 <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
                 <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
             </FIELDS>
