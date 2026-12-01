@@ -1,0 +1,1852 @@
+﻿Log in
+
+You said:
+
+the file is submit in assignment and as well the assignment blob 
+https://github.com/tenwindow68-
+code/mycode/blob/main/locallib.php and download also working 
+can you please let me know that how i validate that file submit also 
+in turninting in moodle
+
+ChatGPT said:
+
+Yes. You can validate whether your locallib.php  file is working correctly in Moodle, whethe
+the assignment file submission is being saved, and whether the submitted file is successfully
+sent to Turnitin.
+
+There are three separate things you should verify:
+
+1. File submission: Moodle successfully stores the student's uploaded file.
+2. Assignment submission: Moodle records the submission against the correct assignment
+
+and student.
+3. Turnitin submission: The file is successfully transferred to Turnitin and an originality repo
+
+is generated.
+
+A successful file download does not necessarily mean that the Turnitin submission
+was successful.
+
+1. Review of your locallib.php
+I checked the GitHub file:
+
+View locallib.php 
+
+Your implementation already contains some useful validation logic:
+
+has_upload_attempt()  checks whether a file was selected.
+has_valid_upload()  checks the PHP upload status and temporary file.
+precheck_submission()  prevents empty submissions.
+save()  validates the uploaded file and records its metadata.
+view_summary()  displays the submitted filename and download link.
+remove()  handles deletion of submitted files.
+
+However, I found some important issues that you should fix before considering the integratio
+production-ready.
+
+Important issues
+
+Area Finding
+
+File validation Basic validation is present.
+
+Submission Database record is saved.
+metadata
+
+Azure upload I cannot see an actual Azure upload call in save() .
+
+Turnitin integration A turnitin_bridge::submit()  call is present.
+Ask ChatGPT
+
+
+
+Turnitin tracking Three Turnitin database fields are updated but are missing from the install.xml
+schema I found.
+
+Download A download link is generated, but the actual download should also be tested.
+
+Important: Your save()  method appears to generate an Azure storage key and save its
+metadata, but I cannot see a call that actually uploads the temporary file to Azure. This could
+result in a database record pointing to a file that does not exist.
+
+Also, your code references:
+
+turnitinpathnamehash
+turnitinstatus
+turnitinlastchecked
+
+These fields need to exist in your database before the corresponding set_field()  calls can
+work.
+
+Your current database schema is available here: externalstorage/db/install.xml  .
+
+2. How to validate file submission in Moodle
+Perform this test using a test student account.
+
+1. Open your Moodle course.
+2. Open the assignment.
+3. Upload a test PDF or DOCX file.
+4. Click Save changes.
+5. Check the submission status.
+6. Open the assignment again and verify that the filename appears.
+7. Click the download link.
+8. Download the file and compare its size and contents with the original.
+
+You should also verify the database record.
+
+Run this SQL query using your Moodle database prefix (usually mdl_ ):
+
+sql
+
+SELECT
+    id,
+    assignment,
+    submission,
+    userid,
+    filename,
+    storagekey,
+    filesize,
+    mimetype,
+    timecreated,
+    timemodified
+FROM mdl_assignsubmission_externalstorage
+ORDER BY id DESC;
+
+Expected result:
+
+A record exists for the uploaded submission.
+The assignment ID is correct.
+
+
+
+The student ID is correct.
+The filename is correct.
+The file size is greater than zero.
+The storage key points to an existing Azure Blob.
+
+Remember that a database record alone does not prove that the Azure file exists.
+
+3. How to validate Turnitin submission
+This is the most important part of your requirement.
+
+Your code calls:
+
+php
+
+$pathnamehash = turnitin_bridge::submit(
+    $this->assignment,
+    $submission,
+    $upload['tmp_name'],
+    $filename
+);
+
+This is intended to submit a Moodle-side file to your Turnitin integration.
+
+However, I cannot confirm that Turnitin actually receives the file without inspecting the
+turnitin_bridge  implementation and its response handling.
+
+Check these four things
+
+A. Turnitin configuration
+
+As a Moodle administrator, navigate to:
+
+Site administration → Plugins → Plagiarism prevention → Turnitin
+
+Check:
+
+Turnitin is enabled.
+API URL is correct.
+API credentials are configured.
+Test connection succeeds.
+
+Turnitin's official configuration guide explains these settings. Turnitin Guid… +1
+
+B. Check the assignment
+
+Open the assignment settings and check that Turnitin is enabled for that assignment.
+
+Also check the report generation setting. Reports can be generated immediately or on the du
+date. Turnitin Guid… +1
+
+C. Check the Turnitin report
+
+After uploading a supported test document:
+
+1. Open the Moodle assignment.
+2. View the student's submission status.
+3. Look for the Turnitin similarity indicator.
+4. Click the similarity score.
+5. Confirm that Turnitin Feedback Studio opens.
+
+
+
+This is the documented way to verify the report. Turnitin Guides
+
+D. Check Moodle logs
+
+Navigate to:
+
+Site administration → Reports → Logs
+
+Filter by:
+
+Student
+Assignment
+Submission date
+
+Look for submission errors and relevant processing events.
+
+4. Important database correction
+Your current install.xml  does not contain the three Turnitin fields referenced in
+locallib.php .
+
+You need to add these fields to the XMLDB schema and upgrade the plugin database:
+
+Field Suggested type
+
+turnitinpathnamehash char
+
+turnitinstatus char
+
+turnitinlastchecked int
+
+Use appropriate lengths and nullability based on how your bridge uses these values.
+
+Do not simply add fields to install.xml  on an already-installed Moodle site. You also need
+an upgrade step in db/upgrade.php .
+
+5. Final testing checklist
+Use this checklist before deploying your plugin.
+
+Moodle + Azure + Turnitin tests 0/12 completed
+
+Upload a PDF successfully
+
+Upload a DOCX successfully
+
+Verify the database submission record
+
+Verify that the Azure Blob exists
+
+Download the submitted file successfully
+
+Verify that the correct student owns the submission
+
+Verify that Turnitin receives the file
+
+Verify that Turnitin returns a submission identifier
+
+Verify that the similarity report is generated
+
+Test replacement of an existing submission
+
+Test deletion of a submission
+
+
+
+Test upload failure and database failure
+
+6. I need two more files to verify your integration properly
+Your locallib.php  alone is not sufficient to confirm the complete Turnitin workflow.
+
+Please share these two files:
+
+1. classes/local/turnitin_bridge.php  — to verify whether your file is actually submitte
+to Turnitin.
+
+2. db/install.xml  — to verify the database structure and identify missing fields.
+
+You can share the GitHub links or paste the code.
+
+My main recommendation: I would first fix the Azure upload operation and the missing
+database fields, then verify the Turnitin bridge. I can help you check the complete workflow so
+that one student upload results in an Azure file, a valid Moodle submission, and a confirmed
+Turnitin submission with a similarity report.
+
+You said:
+
+this is classes/local/turnitin_bridge.php file 
+https://github.com/tenwindow68-
+code/mycode/blob/main/turniting_lib.php.  in my local machine it 
+is in same path you mentioned in github upload for your refrence
+
+ChatGPT said:
+
+Thanks. I opened your GitHub file:
+
+View turniting_lib.php 
+
+I can now see the implementation of your turnitin_bridge  class.
+
+1. Important finding: Your current bridge does not directly submit to Turnitin
+Your code performs these operations:
+
+1 Receive uploaded file
+
+Checks whether the temporary uploaded file exists.
+
+2 Create Moodle secondary file
+
+Saves the file using Moodle's File API in the turnitin_copy  file area.
+
+3 Generate pathnamehash
+
+Gets the Moodle file's pathname hash.
+
+4 Trigger Moodle upload event
+
+Calls assignsubmission_file\event\assessable_uploaded .
+
+5 Return pathnamehash
+
+Returns the hash to your locallib.php .
+
+This is useful because it makes a secondary Moodle file available to plagiarism integrations th
+listen for Moodle's assessable-uploaded event.
+
+
+
+However, I do not see:
+
+A direct Turnitin API submission.
+A Turnitin submission ID returned by the bridge.
+A Turnitin response status.
+A similarity report retrieval operation.
+
+Therefore, creating a Moodle secondary file and triggering the event does not prove that
+Turnitin has received the submission. GitHub
+
+2. What you should verify
+Your intended workflow should be:
+
+Student uploads assignment
+
+Azure Blob Storage saves original file
+
+Moodle creates secondary file
+
+Moodle triggers assessable_uploaded event
+
+Turnitin plagiarism plugin processes file
+
+Turnitin submission confirmed
+
+Similarity report generated
+
+3. How to test your existing bridge
+Add temporary Moodle debugging around the bridge call in locallib.php :
+
+php
+
+try {
+    $pathnamehash =
+        \assignsubmission_externalstorage\local\turnitin_bridge::submit(
+            $this->assignment,
+            $submission,
+            $upload['tmp_name'],
+            $filename
+        );
+
+    debugging(
+        'Moodle secondary file created: ' . $pathnamehash,
+        DEBUG_DEVELOPER
+
+
+
+    );
+
+} catch (\Throwable $e) {
+    debugging(
+        'Turnitin bridge error: ' . $e->getMessage(),
+        DEBUG_DEVELOPER
+    );
+
+    throw $e;
+}
+
+This verifies whether the Moodle secondary file creation and event-triggering method
+completes without throwing an exception. It does not confirm Turnitin processing.
+
+Also check the Moodle file storage table:
+
+sql
+
+SELECT
+    id,
+    contextid,
+    component,
+    filearea,
+    itemid,
+    filepath,
+    filename,
+    filesize,
+    mimetype,
+    timecreated
+FROM mdl_files
+WHERE component = 'assignsubmission_externalstorage'
+AND filearea = 'turnitin_copy'
+ORDER BY timecreated DESC;
+
+You should see the uploaded secondary file.
+
+4. One important question before I suggest code changes
+Which Turnitin integration are you using in your Moodle installation?
+
+Select your Turnitin integration
+
+Moodle Turnitin Plagiarism Plugin
+
+Turnitin Integrity / Moodle Direct Integration
+
+Turnitin Similarity Plugin
+
+Custom Turnitin API integration
+
+Not sure
+
+Which Moodle version are you using?
+
+Moodle 4.1
+
+
+
+Moodle 4.2
+
+Moodle 4.3
+
+Moodle 4.4
+
+Moodle 4.5
+
+Moodle 5.x
+
+Not sure
+
+Submit
+
+Once I know this, I can help you determine whether your existing event-based bridge is
+sufficient or whether you need additional integration code.
+
+My goal is to help you achieve this: when a student uploads a file, Moodle saves it, Azure
+stores it, Turnitin receives it, and the similarity report becomes visible in Moodle—all without
+requiring the student to upload the same file twice.
+
+You said:
+
+My Turnitin integration is: plagiarism. My Moodle version is: 5.x. 
+Please guide me on the correct implementation and validation.
+
+ChatGPT said:
+
+Since you are using the Turnitin Moodle Plagiarism Plugin with Moodle 5.x, I recommend
+using Moodle's native plagiarism integration rather than implementing a separate Turnitin AP
+submission inside your turnitin_bridge.php .
+
+This is important because the official Turnitin plugin already handles submission processing,
+Turnitin communication, similarity scores, and report retrieval.
+
+The correct approach is:
+
+Your custom plugin handles Azure storage.
+Moodle maintains the normal assignment submission workflow.
+The Turnitin plagiarism plugin processes the submitted file.
+Turnitin returns the similarity result to Moodle.
+
+The official Turnitin Plagiarism Plugin supports Moodle 5.0 and 5.1 according to its
+current compatibility information. Check the exact Moodle minor version before
+installing. Turnitin Guid… +2
+
+1. Recommended architecture
+
+Student submits assignment
+
+Azure Blob Moodle
+Original file storage Submission records
+
+Moodle plagiarism submission event
+
+
+
+Official Turnitin Plagiarism Plugin
+Processes the submitted Moodle file
+
+Turnitin Similarity Report
+
+2. Install and configure the official Turnitin plugin
+First, verify that you have the correct plugin installed.
+
+Plugin name: plagiarism_turnitin
+Official repository: Turnitin Moodle Plagiarism Plugin 
+Official installation instructions: Turnitin configuration guide 
+
+In Moodle:
+
+1. Go to Site administration → Advanced features.
+2. Enable Enable plagiarism plugins.
+3. Go to Site administration → Plugins → Plugins overview.
+4. Confirm that Turnitin Plagiarism Plugin is installed and enabled.
+5. Open its settings.
+6. Configure your Turnitin Account ID and Shared Key.
+7. Test the connection.
+
+The official plugin requires a valid institutional Turnitin license. Moodle cron must also run
+regularly to process submissions and update results. Turnitin Guid… +2
+
+3. Important correction to your turniting_lib.php
+I inspected the actual GitHub source, particularly lines 486–574.
+
+Your current implementation:
+
+Creates a Moodle secondary file.
+Uses component assignsubmission_externalstorage .
+Uses file area turnitin_copy .
+Creates an assignsubmission_file\event\assessable_uploaded  event.
+Attaches the secondary file to the event.
+Triggers the event.
+Returns the pathname hash.
+
+This is a reasonable integration experiment, but there is an important compatibility risk.
+
+You are creating an event associated with Moodle's standard file submission plugin while
+providing a file from your custom submission plugin.
+
+The official Turnitin plugin must recognize that event and accept the custom file's component
+and file area. Merely triggering the event does not establish that compatibility. GitHub +1
+
+My recommendation: Do not add a direct Turnitin API call yet. First test whether the official
+plagiarism plugin processes this secondary file correctly. Otherwise, you could accidentally
+create duplicate Turnitin submissions.
+
+4. Verify whether Turnitin receives your custom file
+I recommend performing this test before modifying your code.
+
+
+
+Test procedure
+
+1. Create a new Moodle assignment.
+2. Expand Turnitin Plagiarism Plugin settings.
+3. Enable Turnitin for the assignment.
+4. Log in using a test student account.
+5. Upload a DOCX document containing at least 20 words.
+6. Submit the assignment.
+7. Log in as the teacher.
+8. Open the assignment and select View all submissions.
+9. Check whether the Turnitin similarity score appears.
+
+Turnitin's documented submission workflow is described here: Submitting an assignment to
+Turnitin  . Turnitin Guid… +1
+
+What each result means
+
+Result Meaning
+
+Azure file exists Azure upload works
+
+Moodle file exists Secondary file creation works
+
+Moodle submission exists Assignment submission works
+
+Turnitin status appears Turnitin processing is occurring
+
+Similarity score appears Turnitin report is available
+
+Do not treat the first three results as proof of Turnitin submission.
+
+5. Enable debugging and check Moodle logs
+In your Moodle config.php , temporarily enable developer debugging:
+
+php
+
+@error_reporting(E_ALL);
+@ini_set('display_errors', '1');
+
+$CFG->debug = E_ALL;
+$CFG->debugdisplay = 1;
+
+For production, use Moodle's logging rather than displaying PHP errors to users.
+
+Also check:
+
+Site administration → Reports → Logs
+Site administration → Server → Tasks → Task logs
+
+Make sure Moodle cron is running.
+
+You can run cron manually from your Moodle root directory:
+
+bash
+
+php admin/cli/cron.php
+
+Check for Turnitin-related processing errors.
+
+
+
+6. Two improvements I recommend in your custom plugin
+First: Ensure your bridge file is autoloaded correctly.
+
+Your local file should be located at:
+
+text
+
+assignsubmission/externalstorage/
+    classes/
+        local/
+            turnitin_bridge.php
+
+The class namespace should remain:
+
+php
+
+namespace assignsubmission_externalstorage\local;
+
+Second: Avoid reporting a successful Turnitin submission prematurely.
+
+Your current bridge returns a Moodle pathname hash:
+
+php
+
+return $pathnamehash;
+
+That hash confirms the Moodle file identity. It is not a Turnitin submission ID.
+
+Keep these statuses separate:
+
+moodle_file_created
+turnitin_pending
+turnitin_submitted
+turnitin_report_ready
+turnitin_failed
+
+Only mark a submission as successfully processed by Turnitin after you have evidence from th
+official plugin.
+
+7. I need one final piece of information to provide the exact code correction
+Please share your installed Moodle Turnitin plugin version and the following file from your
+custom plugin:
+
+db/install.xml
+
+Also, tell me your exact Moodle version.
+
+For example, Moodle 5.0, 5.1 or 5.2.
+
+Why I need this:
+
+
+
+Your current bridge creates a secondary file and triggers an event. I want to verify that the
+official Turnitin plagiarism plugin actually recognizes this custom file area before
+recommending any code changes.
+
+The final objective is to make your existing Azure assignment submission plugin compatibl
+with Turnitin without requiring students to upload their files twice.
+
+Worked for 20s
+
+You said:
+
+so pls check in my code and confirm that if a teacher not enable 
+the truniting in assignmnet this will also work  and and if enable 
+also work. with or without it will be work?
+
+ChatGPT said:
+
+Yes. This is an important requirement for your Moodle plugin.
+
+You want the following behaviour:
+
+1. Turnitin disabled by the teacher: Students can still submit assignments, files are saved in
+Azure, and Moodle allows downloading them.
+
+2. Turnitin enabled by the teacher: Students can still submit assignments, files are saved in
+Azure, and Turnitin also processes the submitted document.
+
+Your custom assignment plugin should work in both situations. Turnitin should be an optiona
+feature, not a requirement for normal file submission.
+
+1. My code review result
+I checked your actual GitHub code, especially locallib.php  lines 2326–2415 and
+turniting_lib.php  lines 437–574.
+
+Not fully confirmed yet
+
+Your code currently calls the Turnitin bridge unconditionally after saving the Azure file and
+database record.
+
+For example:
+
+php
+
+$pathnamehash = turnitin_bridge::submit(
+    $this->assignment,
+    $submission,
+    $upload['tmp_name'],
+    $filename
+);
+
+I do not see a check for whether the teacher enabled Turnitin for that particular assignment.
+
+Your exception handling is good in one respect: a bridge error is caught, and the method
+continues towards return true . So a Turnitin bridge error does not automatically cancel the
+Azure submission.
+
+
+
+But there is another issue: even when the teacher disables Turnitin, your code still creates the
+secondary Moodle file and triggers the event.
+
+That is unnecessary and may cause unintended processing.
+
+2. Expected behaviour
+
+Functionality Turnitin disabled Turnitin enabled
+
+Student uploads file Yes Yes
+
+Azure upload Yes Yes
+
+Database record Yes Yes
+
+Moodle download Yes Yes
+
+Turnitin bridge Skip Execute
+
+Similarity report Not required Expected
+
+3. Code change I recommend
+In locallib.php , replace your existing unconditional Turnitin processing section (starting
+around line 2326) with a conditional integration.
+
+The important point is that the assignment-level Turnitin setting must be read from the actua
+Turnitin plugin configuration. I don't want to invent a configuration key because it depends o
+the installed plugin version.
+
+The intended structure is:
+
+php
+
+/*
+ * Process Turnitin only when enabled.
+ * Azure submission must remain independent.
+ */
+
+try {
+
+    if ($this->is_turnitin_enabled_for_assignment()) {
+
+        $pathnamehash = turnitin_bridge::submit(
+            $this->assignment,
+            $submission,
+            $upload['tmp_name'],
+            $filename
+        );
+
+        $DB->set_field(
+            'assignsubmission_externalstorage',
+            'turnitinpathnamehash',
+            $pathnamehash,
+            ['submission' => $submissionid]
+        );
+
+        $DB->set_field(
+
+
+
+            'assignsubmission_externalstorage',
+            'turnitinstatus',
+            'event_triggered',
+            ['submission' => $submissionid]
+        );
+
+    } else {
+
+        $DB->set_field(
+            'assignsubmission_externalstorage',
+            'turnitinstatus',
+            'disabled',
+            ['submission' => $submissionid]
+        );
+
+    }
+
+} catch (\Throwable $e) {
+
+    error_log('TURNITIN ERROR: ' . $e->getMessage());
+
+    $DB->set_field(
+        'assignsubmission_externalstorage',
+        'turnitinstatus',
+        'failed',
+        ['submission' => $submissionid]
+    );
+
+}
+
+// Do not fail the Azure submission because of Turnitin.
+return true;
+
+Important: This is the recommended structure, not a complete drop-in replacement. The
+method is_turnitin_enabled_for_assignment()  must be implemented using the actual
+setting exposed by your installed Turnitin plugin.
+
+Also, your existing database fields must be created before using these updates.
+
+4. One file I need to make the final correction
+Please share your installed Turnitin plugin's version or this file from Moodle:
+
+plagiarism/turnitin/version.php
+
+And, if possible, share:
+
+plagiarism/turnitin/lib.php
+
+These will help me identify the correct assignment-level enable/disable setting and the event
+handling used by your installed version.
+
+My goal is to give you the exact working code for Moodle 5.x, not an assumed
+configuration check.
+
+
+
+I want your final implementation to guarantee that:
+
+Teacher disables Turnitin → Azure assignment submission works normally.
+Teacher enables Turnitin → Azure assignment submission works and the official Turnitin
+plugin can process the file.
+Turnitin is unavailable → Azure submission is not lost.
+Turnitin is disabled → no unnecessary Turnitin secondary file is created.
+
+You said:
+
+this is my old chatgpt conversation check and find 
+https://github.com/tenwindow68-
+code/mycode/blob/main/ChatGPT_%20Chat%2C%20Work%2C%20
+Create%20%26%20Code%20with%20AI_Tuniting_Assignment_exter
+nal.pdf
+
+ChatGPT said:
+
+I found your PDF in the GitHub repository.
+
+ChatGPT_Tuniting_Assignment_external.pdf
+PDF · 4.11 MB · GitHub repository
+Your previous ChatGPT conversation
+
+Open your previous conversation on GitHub 
+
+I can access the GitHub file page and confirm that the PDF exists, but I couldn't extract its
+actual PDF contents through the page.
+
+Please download that PDF from GitHub and attach it directly here in ChatGPT.
+
+I will compare your previous conversation with your current code, particularly:
+
+1. locallib.php
+2. turniting_lib.php
+3. Azure Blob upload and download implementation.
+4. Turnitin enabled/disabled assignment handling.
+5. Moodle 5.x compatibility.
+6. Database installation and upgrade logic.
+
+Most importantly, I will identify whether your original implementation already supports
+both scenarios:
+
+Teacher enables Turnitin → assignment submission and Turnitin processing work.
+Teacher disables Turnitin → assignment submission, Azure storage and downloading
+still work.
+
+I will use your previous conversation as context so we don't unnecessarily change working
+code or repeat work you've already completed.
+
+You said:
+
+read now https://github.com/tenwindow68-
+code/mycode/blob/main/ChatGPT_%20Chat%2C%20Work%2C%20
+Create%20%26%20Code%20with%20AI_Tuniting_Assignment_exter
+nal.txt
+
+
+
+ChatGPT said:
+
+I've now successfully opened and read your complete previous ChatGPT conversation from th
+GitHub TXT file. It contains 3,104 lines.
+
+This gives me the missing technical context. In particular, I found the earlier inspection of you
+actual plagiarism_turnitin  implementation, including event_handler() ,
+queue_submission_to_turnitin()  and save_submission() . GitHub +2
+
+1. Important discovery: Turnitin already checks whether it is enabled
+Your previous conversation contains this code from your Turnitin event_handler() :
+
+php
+
+$plagiarismsettings = $this->get_settings($cm->id);
+
+$moduletiienabled = $this->get_config_settings(
+    'mod_'.$cm->modname
+);
+
+if (empty($plagiarismsettings['use_turnitin'])
+        || empty($moduletiienabled)) {
+    return true;
+}
+
+This is important.
+
+It means Turnitin checks two settings:
+
+1. The global Turnitin setting for the assignment module.
+2. The teacher's assignment-level use_turnitin  setting.
+
+If either is disabled, the Turnitin handler returns without queuing a submission.
+
+Therefore, your bridge does not need to implement a second, independent Turnitin
+configuration system.
+
+2. Will your assignment work with Turnitin enabled and disabled?
+Based on the implementation documented in your previous conversation:
+
+Operation Turnitin enabled Turnitin disabled
+
+Student uploads file Yes Yes
+
+Azure Blob upload Yes Yes
+
+Moodle database record Yes Yes
+
+Moodle secondary file Yes Unnecessary
+
+Turnitin event Triggered Can safely be skipped
+
+Turnitin queue Yes, subject to other checks No
+
+Similarity report Expected Not generated
+
+Azure download Yes Yes
+
+Supported design  Both modes can work.
+
+
+
+3. What your previous conversation had already completed
+The previous discussion reached these implementation decisions:
+
+Azure Blob Storage remains the permanent storage.
+Moodle File API stores a secondary copy for Turnitin.
+Turnitin uses the Moodle file's pathnamehash .
+The existing Turnitin event handler processes the submission.
+Moodle cron handles asynchronous Turnitin processing.
+Your custom database tracks the Moodle file and Turnitin status.
+Turnitin failures must not cancel a successful Azure upload.
+
+The final proposed locallib.php  code in the TXT also catches bridge errors without returnin
+false . This is important because the student's Azure submission must not be lost when
+Turnitin fails. GitHub
+
+4. One thing still needs improvement
+Your previous conversation did not finish the complete production implementation.
+
+Three things remained:
+
+1. Verify actual Turnitin queue records rather than treating event_triggered  as successful
+submission.
+
+2. Implement retries for failed or EULA-pending submissions.
+3. Implement safe cleanup of temporary Moodle files.
+
+There is also one improvement for your requirement: when Turnitin is disabled, skip creating
+the temporary Moodle file altogether.
+
+5. My recommended final behaviour
+
+Scenario A: Turnitin disabled Normal submission
+
+Azure upload succeeds.
+Moodle database record is saved.
+No Turnitin secondary file is created.
+No Turnitin event is triggered.
+Download works normally.
+
+Scenario B: Turnitin enabled Plagiarism processing
+
+Azure upload succeeds.
+Moodle database record is saved.
+Temporary Moodle file is created.
+Turnitin event is triggered.
+Turnitin queues the submission.
+Moodle cron processes the document.
+Similarity report becomes available.
+
+Scenario C: Turnitin unavailable Retry required
+
+Azure upload remains successful.
+Moodle submission remains available.
+Turnitin failure is recorded.
+Retry happens later without another student upload.
+
+
+
+6. What I suggest we do next
+I now have your previous technical discussion, so you don't need to explain the
+architecture again.
+
+I suggest we work on the actual current versions of these two files:
+
+locallib.php
+classes/local/turnitin_bridge.php  (your turniting_lib.php  on GitHub)
+
+I will make sure we preserve your existing Azure upload, download, replacement and
+deletion functionality.
+
+One important distinction: I can confirm that your Turnitin handler has an enabled/disabled
+guard from the code documented in the previous conversation. I cannot yet certify that your
+current deployed plugin works end-to-end in both modes without testing the latest files on
+Moodle 5.x.
+
+You can continue from here; I have the context of your previous implementation.
+
+Worked for 16s
+
+You said:
+
+https://github.com/tenwindow68-
+code/mycode/blob/main/locallib.php
+https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin_bridge.php
+
+ChatGPT said:
+
+I have now checked both links against the latest files currently published in your GitHub main
+branch.
+
+Here is my actual code-review result.
+
+1. locallib.php  review
+Open your locallib.php 
+
+Azure submission logic present
+
+I verified the following:
+
+The uploaded file is validated.
+azure_blob_storage::upload()  uploads the original file to Azure.
+Submission metadata is saved in Moodle's database.
+Existing submission metadata is preserved when replacing a file.
+The previous Azure Blob is deleted after the new metadata is saved.
+Turnitin errors are caught so they do not automatically cancel the Azure
+submission. GitHub +2
+
+Problem found: At lines 2332–2344, the Turnitin bridge is called unconditionally.
+
+There is no assignment-level Turnitin enabled/disabled check in your custom plugin.
+
+2. turnitin_bridge.php  review
+Open your turnitin_bridge.php 
+
+
+
+Needs improvement
+
+Your bridge:
+
+Creates a secondary Moodle file.
+Uses assignsubmission_externalstorage  as the component.
+Uses turnitin_copy  as the file area.
+Generates a pathname hash.
+Triggers assignsubmission_file\event\assessable_uploaded .
+Returns the pathname hash. GitHub +1
+
+It does not directly communicate with Turnitin.
+
+That means the official Turnitin plugin must recognize the event and the custom file area for
+the submission to be processed.
+
+3. My recommended correction
+I recommend making one important change in locallib.php .
+
+Instead of this:
+
+php
+
+try {
+    $pathnamehash = turnitin_bridge::submit(
+        $this->assignment,
+        $submission,
+        $upload['tmp_name'],
+        $filename
+    );
+
+    // Existing database updates...
+
+} catch (\Throwable $e) {
+    // Existing error handling...
+}
+
+Use this structure:
+
+php
+
+try {
+
+    if (turnitin_bridge::is_enabled($this->assignment)) {
+
+        $pathnamehash = turnitin_bridge::submit(
+            $this->assignment,
+            $submission,
+            $upload['tmp_name'],
+            $filename
+        );
+
+        // Save pathnamehash and bridge status here.
+
+    } else {
+
+
+
+        // Turnitin disabled.
+        // Azure submission remains successful.
+
+        $DB->set_field(
+            'assignsubmission_externalstorage',
+            'turnitinstatus',
+            'disabled',
+            ['submission' => $submissionid]
+        );
+    }
+
+} catch (\Throwable $e) {
+
+    error_log('Turnitin error: ' . $e->getMessage());
+
+    // Do not cancel the Azure submission.
+}
+
+This is a structural example. The is_enabled()  method still needs to be implemented using
+the actual settings of your installed Turnitin plugin.
+
+4. Expected final result
+
+Feature Turnitin OFF Turnitin ON
+
+File submission Works Works
+
+Azure upload Works Works
+
+Database record Works Works
+
+Download Works Works
+
+Secondary Moodle file Skip Create
+
+Turnitin processing Skip Expected
+
+5. One final file needed
+Please share your official Turnitin plugin's source file:
+
+plagiarism/turnitin/lib.php
+
+I need it to identify the exact assignment-level configuration key and confirm which event
+observer accepts your custom Moodle file.
+
+My recommendation: Do not replace your existing Azure code. It already has the main upload
+and metadata-saving workflow. We should make the Turnitin integration conditional and verif
+the event compatibility, rather than redesigning your plugin.
+
+Once I have that file, I can provide the exact revised code for both files, ready for testing on
+Moodle 5.x.
+
+
+
+You said:
+
+https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin_lib.phpplagiarism/turnitin/lib.php
+
+:
+
+ChatGPT said:
+
+I think you have accidentally combined two file paths in the URL:
+
+turnitin_lib.phpplagiarism/turnitin/lib.php
+
+These are two different files.
+
+I need the official Moodle Turnitin plugin file, not your custom bridge file.
+
+Please share one of these:
+
+1. Your custom file: turnitin_lib.php 
+2. Official plugin file: plagiarism/turnitin/lib.php
+
+You can upload plagiarism/turnitin/lib.php  directly here if it is not in your GitHub
+repository.
+
+What I will verify
+
+The exact setting that determines whether the teacher enabled Turnitin.
+Whether your custom submission event is recognized.
+Whether the custom turnitin_copy  file area is processed.
+Whether Turnitin queues the document.
+Whether disabled Turnitin leaves Azure submission and downloading unaffected.
+
+I particularly want to verify the event compatibility before changing your code. I don't want
+to give you a fix that causes duplicate Turnitin submissions or breaks normal Moodle
+assignment submissions.
+
+You said:
+
+plagiarism/turnitin/lib.php
+:https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin_lib.php
+
+ChatGPT said:
+
+Understood. You are sharing the contents of the official Turnitin library file, but its GitHub
+filename is turnitin_lib.php .
+
+Open your Turnitin library source 
+
+I have inspected its contents. It contains the plagiarism_plugin_turnitin  class and the
+configuration methods used by the Moodle Turnitin Plagiarism Plugin. GitHub +1
+
+1. I found the exact Turnitin settings
+Your library defines:
+
+
+
+php
+
+public function get_settings_fields() {
+    return [
+        'use_turnitin',
+        // Other settings...
+    ];
+}
+
+It also defines:
+
+php
+
+public static function get_config_settings($modulename) {
+    $pluginconfig = get_config(
+        'plagiarism_turnitin',
+        'plagiarism_turnitin_'.$modulename
+    );
+
+    return $pluginconfig;
+}
+
+And:
+
+php
+
+public function get_settings($cmid = null, $uselockedvalues = true) {
+    global $DB;
+
+    $defaults = $DB->get_records_menu(
+        'plagiarism_turnitin_config',
+        ['cm' => null],
+        '',
+        'name,value'
+    );
+
+    $settings = $DB->get_records_menu(
+        'plagiarism_turnitin_config',
+        ['cm' => $cmid],
+        '',
+        'name,value'
+    );
+
+    // Additional locked-setting handling.
+    return $settings;
+}
+
+This confirms the two settings we need:
+
+Setting Purpose
+
+plagiarism_turnitin_mod_assign Administrator enables Turnitin for Moodle assignments
+
+
+
+use_turnitin Teacher enables Turnitin for an individual assignment
+
+GitHub
+
+2. Correct implementation for your plugin
+The following is the configuration check I recommend, assuming the official Turnitin library ha
+been loaded:
+
+php
+
+public static function is_enabled($cmid) {
+
+    // Check whether Turnitin supports/enables assignments globally.
+    $moduleenabled =
+        plagiarism_plugin_turnitin::get_config_settings('mod_assign');
+
+    if (empty($moduleenabled)) {
+        return false;
+    }
+
+    // Get assignment-specific settings.
+    $plugin = new plagiarism_plugin_turnitin();
+
+    $settings = $plugin->get_settings($cmid);
+
+    // Check teacher's assignment-level setting.
+    return !empty($settings['use_turnitin']);
+}
+
+Here $cmid  must be the Moodle course module ID, not the assignment database ID.
+
+Use this check before creating the secondary Moodle file and triggering the Turnitin event.
+
+3. Expected final behaviour
+
+Teacher disables Turnitin Works
+
+Azure upload proceeds.
+Database record is saved.
+Download works.
+Turnitin bridge is skipped.
+
+Teacher enables Turnitin Integration enabled
+
+Azure upload proceeds.
+Database record is saved.
+Secondary Moodle file is created.
+Turnitin event is triggered.
+Official Turnitin processing can proceed if the event observer accepts the custom file.
+
+
+
+4. One remaining verification
+There is an important distinction: your GitHub turnitin_lib.php  contains the official library
+code, but it does not establish that the installed Moodle plugin's event observer accepts your
+custom file area.
+
+I still need to verify the event observer registration and handler.
+
+Please share this file from your Moodle installation:
+
+plagiarism/turnitin/db/events.php
+
+That will let me check whether your turnitin_bridge.php  event is actually connected to the
+Turnitin processing handler.
+
+My conclusion: We now know the correct global and assignment-level configuration settings.
+Your custom plugin can support both enabled and disabled Turnitin modes without changing
+the Azure submission workflow. The final event compatibility check is still necessary before I
+can certify the complete integration.
+
+You said:
+
+https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin/db/events.php
+
+ChatGPT said:
+
+Excellent. I have now inspected your actual turnitin/db/events.php .
+
+I found an important confirmation.
+
+1. Your custom bridge uses an event registered by Turnitin
+Your events.php , lines 352–359, contains:
+
+php
+
+$observers = [
+    [
+        'eventname' =>
+            '\assignsubmission_file\event\assessable_uploaded',
+
+        'callback' =>
+            
+'plagiarism_turnitin_observer::assignsubmission_file_uploaded',
+    ],
+];
+
+Your turnitin_bridge.php  triggers exactly this event:
+
+php
+
+\assignsubmission_file\event\assessable_uploaded::create([
+    'context' => $context,
+    'objectid' => $submission->id,
+    'other' => [
+
+
+
+        'pathnamehashes' => [$pathnamehash],
+    ],
+])->trigger();
+
+Event names match
+
+This confirms that the Turnitin plugin has an observer registered for the event your bridge
+triggers. GitHub
+
+2. Does this mean both enabled and disabled modes work?
+Here is the distinction:
+
+Functionality Result
+
+Turnitin event registration Confirmed
+
+Your bridge triggers registered event Confirmed
+
+Teacher disables Turnitin Observer should skip processing if its configuration checks pass
+
+Teacher enables Turnitin Observer can receive the event
+
+Actual Turnitin submission Not yet confirmed
+
+Similarity report Requires runtime testing
+
+One important issue remains: your observer is registered for Moodle's standard file submissio
+event. It does not automatically prove that the observer accepts files from your custom
+component assignsubmission_externalstorage .
+
+We must inspect assignsubmission_file_uploaded()  and its downstream file-processing
+code to establish that.
+
+3. My recommended implementation
+Keep your existing architecture, but make the Turnitin bridge conditional.
+
+When Turnitin is disabled, save to Azure and Moodle database only.
+When Turnitin is enabled, save to Azure, create the secondary Moodle file and trigger the
+registered event.
+If Turnitin fails, preserve the Azure submission.
+Do not treat an event trigger as confirmation that Turnitin received the document.
+
+4. Final test cases
+Please test these four cases on your Moodle 5.x installation:
+
+Test Expected result
+
+Turnitin disabled globally Azure submission succeeds
+
+Turnitin enabled globally, disabled for assignment Azure submission succeeds; no Turnitin report
+
+Turnitin enabled for assignment Azure submission and Turnitin processing
+
+Turnitin service unavailable Azure submission remains available
+
+5. One last source file needed
+Please share the following file from your repository:
+
+
+
+turnitin/classes/observer.php
+
+I specifically need this method:
+
+php
+
+public static function assignsubmission_file_uploaded(...)
+
+I want to inspect how Turnitin reads pathnamehashes , whether it accepts your custom file
+component, and whether it checks the teacher's use_turnitin  setting.
+
+My current conclusion: Your event registration is correct, and your architecture is promising.
+But I would not yet certify the enabled scenario until we verify the observer's file-area handlin
+That is the final important compatibility check.
+
+You said:
+
+https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin/classes/observer.php
+
+ChatGPT said:
+
+I have now read your actual observer.php  from GitHub. This is an important file, and it gives
+us a much clearer answer.
+
+View observer.php 
+
+1. Confirmed: Your event reaches the Turnitin handler
+I found this method at lines 599–612:
+
+php
+
+public static function assignsubmission_file_uploaded(
+    \assignsubmission_file\event\assessable_uploaded $event
+) {
+    $eventdata = $event->get_data();
+
+    $eventdata['eventtype'] = 'file_uploaded';
+
+    $eventdata['other']['modulename'] = 'assign';
+
+    $plugin = new plagiarism_plugin_turnitin();
+
+    $plugin->event_handler($eventdata);
+}
+
+This confirms that:
+
+1. Your bridge creates the Moodle assignment file-upload event.
+2. Turnitin's observer receives that event.
+3. The observer calls event_handler() .
+4. The Turnitin plugin decides whether to process the submission.
+
+Event-handler connection confirmed
+
+
+
+Source: GitHub
+
+2. Does your custom file area work?
+Your bridge creates a file with:
+
+php
+
+'component' => 'assignsubmission_externalstorage',
+'filearea' => 'turnitin_copy',
+
+The observer itself does not reject this component or file area. It passes the event data to
+event_handler() .
+
+However, this is not enough to confirm successful processing.
+
+The next important check is whether event_handler()  retrieves the file using the supplied
+pathname hash and whether its downstream processing accepts files from your custom
+component.
+
+This is the remaining technical uncertainty.
+
+3. Final enabled/disabled behaviour
+
+Scenario Expected result
+
+Turnitin globally disabled Azure submission works; Turnitin skipped
+
+Turnitin globally enabled, assignment disabled Azure submission works; Turnitin skipped
+
+Turnitin globally enabled, assignment enabled Azure submission works; Turnitin processing attempted
+
+Turnitin service unavailable Azure submission should remain available
+
+The first two cases depend on the configuration checks inside event_handler()  that we
+discussed earlier.
+
+4. One important correction to your current code
+I recommend not triggering the Turnitin event when Turnitin is disabled.
+
+Your flow should be:
+
+php
+
+// Always save the original file to Azure first.
+
+$uploadsuccess = true;
+
+if ($uploadsuccess && turnitin_bridge::is_enabled($cmid)) {
+
+    try {
+        $pathnamehash = turnitin_bridge::submit(
+            $this->assignment,
+            $submission,
+            $upload['tmp_name'],
+            $filename
+        );
+
+
+
+        // Save the pathname hash and pending status.
+
+    } catch (\Throwable $e) {
+
+        // Record the Turnitin failure.
+        // Do not cancel the Azure submission.
+    }
+}
+
+return true;
+
+This is a structural example, not a complete replacement yet.
+
+5. My final assessment
+
+Azure upload architecture Present
+
+Turnitin event registration Confirmed
+
+Turnitin observer Confirmed
+
+Assignment-level enable/disable Needs conditional bridge
+
+Custom file-area compatibility Needs verification
+
+Actual similarity report Runtime test required
+
+6. What I recommend next
+Please share the event_handler()  method and the queue_submission_to_turnitin()
+method from your turnitin_lib.php .
+
+I want to trace the complete flow:
+
+locallib.php → turnitin_bridge.php → observer.php → event_handler() → 
+queue_submission_to_turnitin()
+
+Then I can give you the exact changes needed in your custom plugin, without unnecessarily
+modifying the official Turnitin plugin.
+
+The key objective remains: your assignment must work normally with Turnitin switched off,
+and must submit to Turnitin when the teacher switches it on.
+
+You said:
+
+check https://github.com/tenwindow68-
+code/mycode/blob/main/turnitin/lib.php
+
+ChatGPT said:
+
+I have opened your actual turnitin/lib.php  from the GitHub main  branch.
+
+View turnitin/lib.php 
+
+The file is approximately 3,824 lines long. I checked its configuration methods and submission
+related sections.
+
+
+
+I found an important detail that affects your integration: the official Turnitin plugin has its
+own assignment-level enable/disable checks. We should use those checks rather than
+inventing a separate setting in your Azure plugin.
+
+1. Confirmed Turnitin configuration
+Your lib.php  contains this method:
+
+php
+
+public static function get_config_settings($modulename) {
+    $pluginconfig = get_config(
+        'plagiarism_turnitin',
+        'plagiarism_turnitin_'.$modulename
+    );
+
+    return $pluginconfig;
+}
+
+It also contains:
+
+php
+
+public function get_settings($cmid = null, $uselockedvalues = true) {
+    global $DB;
+
+    $defaults = $DB->get_records_menu(
+        'plagiarism_turnitin_config',
+        ['cm' => null],
+        '',
+        'name,value'
+    );
+
+    $settings = $DB->get_records_menu(
+        'plagiarism_turnitin_config',
+        ['cm' => $cmid],
+        '',
+        'name,value'
+    );
+
+    // Locked-setting handling...
+    return $settings;
+}
+
+The actual assignment setting is use_turnitin . The module-level setting is retrieved using
+mod_assign . GitHub
+
+2. Important: How the plugin handles disabled Turnitin
+I found this check in get_links()  around lines 3398–3411:
+
+php
+
+
+
+$moduletiienabled =
+    $this->get_config_settings('mod_'.$cm->modname);
+
+if (empty($moduletiienabled) ||
+    empty($plagiarismsettings['use_turnitin'])) {
+    return $output;
+}
+
+This confirms that Turnitin checks both:
+
+Whether the administrator enabled Turnitin for the assignment module.
+Whether the teacher enabled Turnitin for the individual assignment.
+
+If either is disabled, the Turnitin links are not displayed. GitHub
+
+3. One issue I want to highlight
+Your get_links()  method is responsible for displaying Turnitin links. It is not proof that the
+submission event successfully queues your custom file.
+
+Your custom file area is:
+
+php
+
+assignsubmission_externalstorage
+
+Your file area is:
+
+php
+
+turnitin_copy
+
+The code I inspected in get_links()  does not explicitly reject that component, but we still
+need to verify the actual submission-processing path.
+
+I also could not locate an event_handler()  implementation in the extracted lib.php  sourc
+The earlier assumption that this method was implemented there should not be treated as
+confirmed.
+
+4. My final assessment
+
+Integration review
+
+Azure upload and download architecture Present
+
+Global Turnitin configuration check Confirmed
+
+Teacher assignment setting Confirmed
+
+Turnitin event registration Confirmed
+
+Custom file submission compatibility Unverified
+
+Actual Turnitin queue and report Runtime test needed
+
+
+
+5. What I recommend changing
+In your custom locallib.php :
+
+1. Always perform Azure upload.
+2. Always save the Moodle submission record.
+3. Check the global mod_assign  setting.
+4. Check the assignment's use_turnitin  setting using its actual course module ID.
+5. Only create the secondary Moodle file and trigger the Turnitin event when both settings
+
+are enabled.
+6. Keep Azure submission successful if Turnitin processing fails.
+
+I would not modify the official Turnitin lib.php . Keep the integration changes inside your
+custom plugin.
+
+The remaining thing I need to certify the complete workflow is the actual queue-processing
+method called by the Turnitin observer. That will establish whether your custom
+turnitin_copy  file is accepted and submitted, rather than merely creating a Moodle file and
+triggering an event.
+
+Worked for 16s
+
+You said:
+
+so what should i do next?
+
+ChatGPT said:
+
+My recommendation is to make the Turnitin integration conditional in your custom plugin,
+then test both scenarios on Moodle 5.x. Do not change the official Turnitin plugin yet.
+
+Here is the order I suggest.
+
+Step 1. Update your custom plugin
+We need to modify two files:
+
+locallib.php
+turnitin_bridge.php
+
+The required behaviour is:
+
+Operation Turnitin OFF Turnitin ON
+
+Upload to Azure Yes Yes
+
+Save Moodle database record Yes Yes
+
+Download submitted file Yes Yes
+
+Create secondary Moodle file No Yes
+
+Trigger Turnitin event No Yes
+
+Generate similarity report No Expected
+
+Step 2. Implement the Turnitin enable check
+Use the official plugin settings:
+
+Global setting: plagiarism_turnitin_mod_assign
+
+
+
+Assignment setting: use_turnitin
+
+The check must use the assignment's course module ID ( cmid ), not its assignment ID.
+
+Conceptually:
+
+php
+
+$enabled = $moduleenabled && $assignmentsenabled;
+
+if ($enabled) {
+    // Create secondary Moodle file.
+    // Trigger Turnitin event.
+} else {
+    // Skip Turnitin.
+    // Keep Azure submission successful.
+}
+
+I recommend implementing this in turnitin_bridge.php  so that locallib.php  remains
+clean.
+
+Step 3. Test on Moodle
+First test with Turnitin disabled:
+
+1. Create an assignment.
+2. Disable Turnitin.
+3. Upload a PDF.
+4. Confirm Azure storage.
+5. Download the file.
+6. Confirm the Moodle database record.
+7. Confirm no Turnitin secondary file is created.
+
+Then test with Turnitin enabled:
+
+1. Enable Turnitin globally.
+2. Enable Turnitin for the assignment.
+3. Upload a DOCX.
+4. Confirm the secondary Moodle file.
+5. Confirm the Turnitin event.
+6. Check the Turnitin submission queue.
+7. Confirm the similarity report appears.
+
+Step 4. I suggest we make the actual code changes now
+Before I write a complete replacement, I need one clarification.
+
+Which approach do you want?
+
+Update both locallib.php  and turnitin_bridge.php  (recommended)
+
+Update only turnitin_bridge.php
+
+First provide a detailed review and exact code changes without replacing files
+
+Continue
+
+
+
+My recommendation is the first option. We should preserve your existing Azure functionality
+and make Turnitin optional, with proper error handling and status tracking.
+
+One important note: before declaring the integration complete, we still need to verify that the
+Turnitin observer actually accepts your custom file area and creates a real Turnitin submission
