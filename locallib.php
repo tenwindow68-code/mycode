@@ -1,4 +1,3 @@
-// Last update 30 nov 2026-02:00 pm
 
 <?php
 defined('MOODLE_INTERNAL') || die();
@@ -6,7 +5,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/classes/local/azure_blob_storage.php');
 
 use assignsubmission_externalstorage\local\azure_blob_storage;
-use assignsubmission_externalstorage\local\turnitin_bridge;
+
 /**
  * Azure Blob Storage assignment submission plugin.
  */
@@ -287,129 +286,149 @@ public function get_form_elements(
     /**
      * Save assignment submission to Azure Blob Storage.
      */
-    
-public function save(stdClass $submission, stdClass $data) {
-    global $DB;
+    public function save(stdClass $submission, stdClass $data) {
+        global $DB;
 
-    if (empty($submission->id)) {
-        $this->set_error(
-            get_string('uploadfailed', 'assignsubmission_externalstorage')
-        );
-        return false;
-    }
-
-    $submissionid = (int)$submission->id;
-
-    $upload = $_FILES[self::UPLOAD_ELEMENT] ?? null;
-
-    // Keep existing file if no replacement is uploaded.
-    if (!$upload ||
-        ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-
-        if ($this->get_file_submission($submissionid)) {
-            return true;
+        if (empty($submission->id)) {
+            $this->set_error(
+                get_string(
+                    'uploadfailed',
+                    'assignsubmission_externalstorage'
+                )
+            );
+            return false;
         }
 
-        $this->set_error(
-            get_string('nofileuploaded', 'assignsubmission_externalstorage')
+        $submissionid = (int)$submission->id;
+
+        $upload = $_FILES[self::UPLOAD_ELEMENT] ?? null;
+
+        // Keep the existing file when no replacement is uploaded.
+        if (!$upload ||
+                ($upload['error'] ?? UPLOAD_ERR_NO_FILE)
+                === UPLOAD_ERR_NO_FILE) {
+
+            if ($this->get_file_submission($submissionid)) {
+                return true;
+            }
+
+            $this->set_error(
+                get_string(
+                    'nofileuploaded',
+                    'assignsubmission_externalstorage'
+                )
+            );
+
+            return false;
+        }
+
+        // Validate uploaded file.
+        if (($upload['error'] ?? UPLOAD_ERR_NO_FILE)
+                !== UPLOAD_ERR_OK ||
+                empty($upload['tmp_name']) ||
+                !is_uploaded_file($upload['tmp_name'])) {
+
+            $this->set_error(
+                get_string(
+                    'uploadfailed',
+                    'assignsubmission_externalstorage'
+                )
+            );
+
+            return false;
+        }
+
+        // Validate filename.
+        $originalname = str_replace(
+            '\\',
+            '/',
+            $upload['name'] ?? ''
         );
-        return false;
-    }
 
-    // Validate upload.
-    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
-        empty($upload['tmp_name']) ||
-        !is_uploaded_file($upload['tmp_name'])) {
-
-        $this->set_error(
-            get_string('uploadfailed', 'assignsubmission_externalstorage')
+        $filename = clean_param(
+            basename($originalname),
+            PARAM_FILE
         );
-        return false;
-    }
 
-    // Validate filename.
-    $originalname = str_replace('\\', '/', $upload['name'] ?? '');
+        if ($filename === '') {
+            $this->set_error(
+                get_string(
+                    'invalidfilename',
+                    'assignsubmission_externalstorage'
+                )
+            );
 
-    $filename = clean_param(
-        basename($originalname),
-        PARAM_FILE
-    );
+            return false;
+        }
 
-    if ($filename === '') {
-        $this->set_error(
-            get_string('invalidfilename', 'assignsubmission_externalstorage')
+        $filesize = (int)$upload['size'];
+
+        // Validate plugin maximum upload size.
+        $maxbytes = (int)get_config(
+            'assignsubmission_externalstorage',
+            'maxbytes'
         );
-        return false;
-    }
 
-    $filesize = (int)$upload['size'];
+        if ($maxbytes > 0 && $filesize > $maxbytes) {
+            $this->set_error(
+                get_string(
+                    'filetoolarge',
+                    'assignsubmission_externalstorage'
+                )
+            );
 
-    $maxbytes = (int)get_config(
-        'assignsubmission_externalstorage',
-        'maxbytes'
-    );
+            return false;
+        }
 
-    if ($maxbytes > 0 && $filesize > $maxbytes) {
-        $this->set_error(
-            get_string('filetoolarge', 'assignsubmission_externalstorage')
-        );
-        return false;
-    }
+        // Assignment information.
+        $cm = $this->assignment->get_course_module();
 
-    // Assignment information.
-    $cm = $this->assignment->get_course_module();
+        $courseid = (int)$this->assignment->get_course()->id;
+        $assignmentid = (int)$cm->instance;
 
-    $courseid = (int)$this->assignment->get_course()->id;
-    $assignmentid = (int)$cm->instance;
-
-    
-    
-        // Check Turnitin settings using the Moodle course module ID.
-        $turnitinenabled = false;
-        $turnitincheckfailed = false;
-
+        // Generate unpredictable blob name.
         try {
-            $turnitinenabled = turnitin_bridge::is_enabled(
-                (int)$cm->id
+            $randomname = bin2hex(random_bytes(16)) . '.blob';
+        } catch (\Throwable $e) {
+            $this->set_error(
+                get_string(
+                    'uploadfailed',
+                    'assignsubmission_externalstorage'
+                )
+            );
+            return false;
+        }
+
+        $storagekey = "course_{$courseid}/assign_{$assignmentid}" .
+            "/submission_{$submissionid}/{$randomname}";
+
+        // Preserve old metadata until new upload succeeds.
+        $oldrecord = $this->get_file_submission($submissionid);
+
+        // Detect MIME type.
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+
+        $mimetype = $finfo->file($upload['tmp_name']);
+
+        if (!$mimetype) {
+            $mimetype = 'application/octet-stream';
+        }
+
+        // Upload to Azure.
+        try {
+            azure_blob_storage::upload(
+                $upload['tmp_name'],
+                $storagekey
             );
         } catch (\Throwable $e) {
 
-            $turnitincheckfailed = true;
-
-            error_log(
-                'TURNITIN CONFIGURATION CHECK FAILED: ' .
-                $e->getMessage()
-            );
-        }
-
-
-
-    // Generate storage key.
-    try {
-        $randomname = bin2hex(random_bytes(16)) . '.blob';
-    } catch (\Throwable $e) {
-        $this->set_error(
-            get_string('uploadfailed', 'assignsubmission_externalstorage')
-        );
-        return false;
-    }
-
-    $storagekey = "course_{$courseid}/assign_{$assignmentid}" .
-        "/submission_{$submissionid}/{$randomname}";
-
-    
-    // Upload original assignment file directly to Azure.
-try {
-
-    azure_blob_storage::upload(
-        $upload['tmp_name'],
-        $storagekey
-    );
-
-} catch (\Throwable $e) {
-
-    error_log(
-        'AZURE UPLOAD FAILED: ' . $e->getMessage()
+    debugging(
+        'Azure upload failed: ' . get_class($e) .
+        ': ' . $e->getMessage() .
+        ' in ' . $e->getFile() .
+        ' on line ' . $e->getLine() .
+        PHP_EOL . $e->getTraceAsString(),
+        DEBUG_DEVELOPER
     );
 
     $this->set_error(
@@ -421,220 +440,96 @@ try {
 
     return false;
 }
-    // Preserve existing metadata.
-    $oldrecord = $this->get_file_submission($submissionid);
 
-    // MIME type.
-    $finfo = new \finfo(FILEINFO_MIME_TYPE);
-    $mimetype = $finfo->file($upload['tmp_name']);
+        // Prepare database record.
+        $now = time();
 
-    if (!$mimetype) {
-        $mimetype = 'application/octet-stream';
-    }
+        $record = new \stdClass();
 
-    /*
-     * Prepare database record.
-     * Preserve existing Turnitin information.
-     */
-    $now = time();
+        $record->assignment = $assignmentid;
+        $record->submission = $submissionid;
+        $record->userid = !empty($submission->userid)
+            ? (int)$submission->userid
+            : 0;
 
-    $record = new \stdClass();
+        $record->filename = $filename;
+        $record->storagekey = $storagekey;
+        $record->filesize = $filesize;
+        $record->mimetype = $mimetype;
+        $record->timemodified = $now;
 
-    $record->assignment = $assignmentid;
-    $record->submission = $submissionid;
-
-    $record->userid = !empty($submission->userid)
-        ? (int)$submission->userid
-        : 0;
-
-    $record->filename = $filename;
-    $record->storagekey = $storagekey;
-    $record->filesize = $filesize;
-    $record->mimetype = $mimetype;
-
-    
-/*
- * A new uploaded file is a new Turnitin submission attempt.
- * Do not preserve the previous file's pathnamehash.
- */
-        $record->turnitinlastchecked =
-        $oldrecord->turnitinlastchecked ?? '';
-        $record->turnitinpathnamehash = '';
-        $record->moodleitemid = '';
-        if ($turnitincheckfailed) {
-            $record->turnitinstatus = 'check_failed';
-        } else if ($turnitinenabled) {
-            $record->turnitinstatus = 'pending';
-        } else {
-            $record->turnitinstatus = 'disabled';
-        }
-
-    /*
-     * Save initial metadata before Turnitin processing.
-     */
-    try {
-
-        if ($oldrecord) {
-            $DB->update_record(
-                'assignsubmission_externalstorage',
-                $record
-            );
-        } else {
-            $record->id = $DB->insert_record(
-                'assignsubmission_externalstorage',
-                $record
-            );
-        }
-
-    } catch (\Throwable $e) {
-
-        error_log(
-            'EXTERNAL STORAGE DATABASE ERROR: ' .
-            $e->getMessage()
-        );
-
-        error_log($e->getTraceAsString());
-
-        $this->set_error(
-            get_string('uploadfailed', 'assignsubmission_externalstorage')
-        );
-
-        return false;
-    }
-
-    /*
-     * Process Turnitin after metadata exists.
-     */
-    
-
-/*
- * Process Turnitin after Azure upload and metadata saving.
- *
- * Turnitin must never cancel a successful Azure submission.
- */
-
-if (!isset($turnitincheckfailed)) {
-    $turnitincheckfailed = false;
-}
-
-if (!isset($turnitinenabled)) {
-    $turnitinenabled = false;
-}
-
-if ($turnitincheckfailed) {
-
-    error_log(
-        'TURNITIN SKIPPED: Configuration check failed.'
-    );
-
-} else if (!$turnitinenabled) {
-
-    // Turnitin disabled: Azure submission remains successful.
-    error_log(
-        'TURNITIN SKIPPED: Disabled for this assignment.'
-    );
-
-    try {
-        $DB->set_field(
-            'assignsubmission_externalstorage',
-            'turnitinstatus',
-            'disabled',
-            ['submission' => $submissionid]
-        );
-    } catch (\Throwable $e) {
-        error_log(
-            'TURNITIN STATUS UPDATE FAILED: ' .
-            $e->getMessage()
-        );
-    }
-
-} else {
-
-    // Turnitin enabled: attempt secondary Moodle file creation.
-    try {
-
-        $pathnamehash = turnitin_bridge::submit(
-            $this->assignment,
-            $submission,
-            $upload['tmp_name'],
-            $filename
-        );
-
-        if (empty($pathnamehash)) {
-            throw new \moodle_exception(
-                'Turnitin bridge returned an empty pathnamehash'
-            );
-        }
-
-        $DB->set_field(
-            'assignsubmission_externalstorage',
-            'turnitinpathnamehash',
-            $pathnamehash,
-            ['submission' => $submissionid]
-        );
-
-        $DB->set_field(
-            'assignsubmission_externalstorage',
-            'turnitinstatus',
-            'event_triggered',
-            ['submission' => $submissionid]
-        );
-
-        $DB->set_field(
-            'assignsubmission_externalstorage',
-            'turnitinlastchecked',
-            time(),
-            ['submission' => $submissionid]
-        );
-
-        error_log(
-            'TURNITIN EVENT TRIGGERED: ' . $pathnamehash
-        );
-
-    } catch (\Throwable $e) {
-
-        error_log(
-            'TURNITIN BRIDGE ERROR: ' . $e->getMessage()
-        );
-
-        // Do not allow Turnitin errors to cancel Azure submission.
+        // Store metadata after successful upload.
         try {
-            $DB->set_field(
-                'assignsubmission_externalstorage',
-                'turnitinstatus',
-                'failed',
-                ['submission' => $submissionid]
+            if ($oldrecord) {
+                $record->id = $oldrecord->id;
+                $record->timecreated = $oldrecord->timecreated;
+
+                $DB->update_record(
+                    'assignsubmission_externalstorage',
+                    $record
+                );
+            } else {
+                $record->timecreated = $now;
+
+                $DB->insert_record(
+                    'assignsubmission_externalstorage',
+                    $record
+                );
+            }
+        } catch (\Throwable $e) {
+
+            // Remove newly uploaded blob if database update fails.
+            try {
+                azure_blob_storage::delete($storagekey);
+            } catch (\Throwable $deleteexception) {
+                debugging(
+                    'Azure cleanup failed after database error.',
+                    DEBUG_DEVELOPER
+                );
+            }
+
+            debugging(
+                'Submission metadata save failed: ' .
+                    $e->getMessage(),
+                DEBUG_DEVELOPER
             );
-        } catch (\Throwable $dbe) {
-            error_log(
-                'TURNITIN DATABASE UPDATE ERROR: ' .
-                $dbe->getMessage()
+
+            $this->set_error(
+                get_string(
+                    'uploadfailed',
+                    'assignsubmission_externalstorage'
+                )
             );
+
+            return false;
         }
-    }
-}
 
-    /*
-     * Delete previous blob only after successful metadata save.
-     */
-    if ($oldrecord &&
-        $oldrecord->storagekey !== $storagekey) {
+        // Delete previous file only after successful replacement.
+        if ($oldrecord &&
+                $oldrecord->storagekey !== $storagekey) {
 
-        try {
-            azure_blob_storage::delete(
+            $oldpath = $this->get_absolute_path(
                 $oldrecord->storagekey
             );
-        } catch (\Throwable $e) {
-            error_log(
-                'OLD AZURE BLOB CLEANUP ERROR: ' .
-                $e->getMessage()
-            );
+
+            try {
+                if ($oldpath && is_file($oldpath)) {
+                    @unlink($oldpath);
+                } else {
+                    azure_blob_storage::delete(
+                        $oldrecord->storagekey
+                    );
+                }
+            } catch (\Throwable $e) {
+                debugging(
+                    'Old submission file cleanup failed.',
+                    DEBUG_DEVELOPER
+                );
+            }
         }
+
+        return true;
     }
-
-    return true;
-}
-
 
     /**
      * Display submission summary and download link.
