@@ -14,8 +14,8 @@ class azure_blob_storage {
     private static function get_client() {
     global $CFG;
 
-    require_once($CFG->dirroot . '/../vendor/autoload.php');
-
+      require_once(__DIR__ . '/../../vendor/autoload.php');
+    
     $accounturl = trim(get_config(
         'assignsubmission_externalstorage',
         'azure_account_url'
@@ -197,35 +197,12 @@ return $client;
      * @param string $blobname Azure blob name.
      * @return void
      */
-//    public static function delete(string $blobname): void {
-//        $client = self::get_client();
-//
-//        $client->deleteBlob(
-//            self::get_container(),
-//            $blobname
-//        );
-//    }
-public static function delete(string $blobname): void {
-
-    $client = self::get_client();
-
-    try {
+    public static function delete(string $blobname): void {
+        $client = self::get_client();
 
         $client->deleteBlob(
             self::get_container(),
             $blobname
         );
-
-    } catch (\Throwable $e) {
-
-        if (strpos($e->getMessage(), 'BlobNotFound') !== false ||
-            strpos($e->getMessage(), '404') !== false) {
-
-            // Blob is already absent. Cleanup is complete.
-            return;
-        }
-
-        throw $e;
     }
-}
 }
