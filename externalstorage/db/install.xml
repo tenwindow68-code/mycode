@@ -14,6 +14,9 @@
                 <FIELD NAME="storagekey" TYPE="char" LENGTH="512" NOTNULL="true"/>
                 <FIELD NAME="filesize" TYPE="int" LENGTH="20" NOTNULL="true" DEFAULT="0"/>
                 <FIELD NAME="mimetype" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="application/octet-stream"/>
+                <FIELD NAME="turnitinpathnamehash" TYPE="char" LENGTH="255" NOTNULL="false"/>
+                <FIELD NAME="turnitinstatus" TYPE="char" LENGTH="255" NOTNULL="false"/>
+                <FIELD NAME="turnitinlastchecked" TYPE="char" LENGTH="255" NOTNULL="false"/>
                 <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
                 <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
             </FIELDS>
