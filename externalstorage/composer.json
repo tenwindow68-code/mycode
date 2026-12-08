@@ -1,0 +1,8 @@
+{
+    "name": "upes/assignsubmission-externalstorage",
+    "description": "Moodle Azure Blob Storage integration",
+    "type": "library",
+    "require": {
+        "microsoft/azure-storage-blob": "^1.5"
+    }
+}

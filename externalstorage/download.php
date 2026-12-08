@@ -60,10 +60,18 @@ $record = $DB->get_record(
 );
 
 // Validate the server-generated storage key.
-if (!preg_match(
-    '#^course_[0-9]+/assign_[0-9]+/submission_[0-9]+/[a-f0-9]{32}\.blob$#',
-    $record->storagekey
-)) {
+$validkey =
+    preg_match(
+        '#^course_[0-9]+/assign_[0-9]+/submission_[0-9]+/[a-f0-9]{32}\.blob$#D',
+        $record->storagekey
+    ) ||
+    preg_match(
+        '#^restored/assign_[0-9]+/submission_[0-9]+/[a-f0-9]{16}_[A-Za-z0-9._-]+$#D',
+        $record->storagekey
+    );
+
+if (!$validkey) {
+    error_log('AZURE DOWNLOAD: Invalid storage key: ' . $record->storagekey);
     throw new moodle_exception('filenotfound');
 }
 if (headers_sent($sentfile, $sentline)) {

@@ -100,20 +100,25 @@ return $client;
      *
      * @return string
      */
-    private static function get_container() {
-    $container = get_config(
-        'assignsubmission_externalstorage',
-        'azure_container'
-    );
+    
+private static function get_container(?string $container = null): string {
+    if ($container === null) {
+        $container = get_config(
+            'assignsubmission_externalstorage',
+            'azure_container'
+        );
+    }
 
-    if (empty($container)) {
+    if (empty($container) ||
+        !preg_match('/^[a-z0-9-]+$/', $container)) {
         throw new \moodle_exception(
-            'Azure container is not configured'
+            'Invalid Azure Blob container'
         );
     }
 
     return $container;
 }
+
 
     /**
      * Upload a file to Azure.
@@ -122,14 +127,18 @@ return $client;
      * @param string $blobname Azure blob name.
      * @return void
      */
-    public static function upload(string $localpath, string $blobname): void {
+    public static function upload(
+    string $localpath,
+    string $blobname,
+    ?string $containername = null
+): void {
 
         if (!is_readable($localpath)) {
             throw new \moodle_exception('Uploaded file is not readable.');
         }
 
         $client = self::get_client();
-        $container = self::get_container();
+        $container = self::get_container($containername);
 
         $stream = fopen($localpath, 'rb');
 
@@ -157,11 +166,14 @@ return $client;
      * @param string $blobname Azure blob name.
      * @return resource
      */
- public static function download(string $blobname) {
+public static function download(
+    string $blobname,
+    ?string $containername = null
+) {
 
     $client = self::get_client();
 
-    $container = self::get_container();
+    $container = self::get_container($containername);
 
     try {
 
@@ -205,4 +217,102 @@ return $client;
             $blobname
         );
     }
+    
+/**
+ * Copy an Azure Blob to another path.
+ *
+ * @param string $sourceblob Original blob name.
+ * @param string $destinationblob Destination blob name.
+ * @param string|null $destinationcontainer Destination container.
+ * @return void
+ */
+public static function copy_blob(
+    string $sourceblob,
+    string $destinationblob,
+    ?string $destinationcontainer = null
+): void {
+
+    global $CFG;
+
+    $client = self::get_client();
+
+    $sourcecontainer = self::get_container();
+    $targetcontainer = self::get_container($destinationcontainer);
+
+    $tempfile = $CFG->tempdir . '/azurecopy_' .
+        bin2hex(random_bytes(16));
+
+    try {
+        // Retrieve original Azure file.
+        $result = $client->getBlob(
+            $sourcecontainer,
+            $sourceblob
+        );
+
+        $stream = $result->getContentStream();
+
+        if (!is_resource($stream)) {
+            throw new \moodle_exception(
+                'Unable to retrieve source Azure blob'
+            );
+        }
+
+        // Save source to temporary file.
+        $output = fopen($tempfile, 'wb');
+
+        if ($output === false) {
+            throw new \moodle_exception(
+                'Unable to create temporary file'
+            );
+        }
+
+        try {
+            if (stream_copy_to_stream($stream, $output) === false) {
+                throw new \moodle_exception(
+                    'Unable to copy Azure blob stream'
+                );
+            }
+        } finally {
+            fclose($stream);
+            fclose($output);
+        }
+
+        // Upload as a new independent Azure blob.
+       // Upload as a new independent Azure blob.
+            error_log('AZURE RESTORE: Upload started: ' . $destinationblob);
+
+            self::upload(
+                $tempfile,
+                $destinationblob,
+                $targetcontainer
+            );
+
+            if (!file_exists($tempfile) || filesize($tempfile) <= 0) {
+                throw new \moodle_exception('Azure temporary copy file is empty');
+            }
+
+            error_log(
+                'AZURE RESTORE: Upload completed: ' . $destinationblob .
+                ' | Size: ' . filesize($tempfile)
+            );
+
+    } catch (\Throwable $e) {
+
+        debugging(
+            'Azure Blob copy failed: ' . $e->getMessage(),
+            DEBUG_DEVELOPER
+        );
+
+        throw new \moodle_exception(
+            'Unable to copy assignment file in Azure'
+        );
+
+    } finally {
+
+        if (file_exists($tempfile)) {
+            @unlink($tempfile);
+        }
+    }
+}
+
 }

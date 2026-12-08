@@ -3,6 +3,14 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
 
+    // Enable External storage by default.
+    $settings->add(new admin_setting_configcheckbox(
+        'assignsubmission_externalstorage/default',
+        'Enable by default',
+        'Automatically enable External storage when creating a new assignment.',
+        1
+    ));
+
     $settings->add(new admin_setting_configtext(
         'assignsubmission_externalstorage/maxbytes',
         get_string('maxfilesize', 'assignsubmission_externalstorage'),
@@ -10,6 +18,7 @@ if ($ADMIN->fulltree) {
         '2147483647',
         PARAM_INT
     ));
+
     $settings->add(new admin_setting_configtext(
         'assignsubmission_externalstorage/azure_account_url',
         'Azure Storage Account URL',
@@ -33,4 +42,3 @@ if ($ADMIN->fulltree) {
         ''
     ));
 }
-
