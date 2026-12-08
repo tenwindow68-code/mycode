@@ -1,0 +1,16 @@
+backup-moodle2-course-72-ct2-20261208-1522.mbz
+vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$ mkdir -p /tmp/azure-mbz-test
+
+tar -xzf backup-moodle2-course-72-ct2-20261208-1522.mbz -C /tmp/azure-mbz-test
+vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$ grep -R "submission_externalstorage" /tmp/azure-mbz-test
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:          <submission_externalstorage>
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:          </submission_externalstorage>
+/tmp/azure-mbz-test/activities/assign_174/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_161/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_161/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_161/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
+/tmp/azure-mbz-test/activities/assign_161/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
+vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$
