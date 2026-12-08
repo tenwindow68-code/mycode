@@ -1,0 +1,76 @@
+public static function copy_blob(
+    string $sourceblob,
+    string $destinationblob,
+    ?string $destinationcontainer = null
+): void {
+
+    global $CFG;
+
+    $client = self::get_client();
+
+    $sourcecontainer = self::get_container();
+    $targetcontainer = self::get_container($destinationcontainer);
+
+    $tempfile = $CFG->tempdir . '/azurecopy_' .
+        bin2hex(random_bytes(16));
+
+    try {
+        // Retrieve original Azure file.
+        $result = $client->getBlob(
+            $sourcecontainer,
+            $sourceblob
+        );
+
+        $stream = $result->getContentStream();
+
+        if (!is_resource($stream)) {
+            throw new \moodle_exception(
+                'Unable to retrieve source Azure blob'
+            );
+        }
+
+        // Save source to temporary file.
+        $output = fopen($tempfile, 'wb');
+
+        if ($output === false) {
+            throw new \moodle_exception(
+                'Unable to create temporary file'
+            );
+        }
+
+        try {
+            if (stream_copy_to_stream($stream, $output) === false) {
+                throw new \moodle_exception(
+                    'Unable to copy Azure blob stream'
+                );
+            }
+        } finally {
+            fclose($stream);
+            fclose($output);
+        }
+
+        // Upload as a new independent Azure blob.
+        self::upload(
+            $tempfile,
+            $destinationblob,
+            $targetcontainer
+        );
+
+    } catch (\Throwable $e) {
+
+        debugging(
+            'Azure Blob copy failed: ' . $e->getMessage(),
+            DEBUG_DEVELOPER
+        );
+
+        throw new \moodle_exception(
+            'Unable to copy assignment file in Azure'
+        );
+
+    } finally {
+
+        if (file_exists($tempfile)) {
+            @unlink($tempfile);
+        }
+    }
+}
