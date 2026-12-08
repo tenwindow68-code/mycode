@@ -1,16 +1,17 @@
-backup-moodle2-course-72-ct2-20261208-1522.mbz
-vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$ mkdir -p /tmp/azure-mbz-test
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerPropertiesAsyncImpl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 462
 
-tar -xzf backup-moodle2-course-72-ct2-20261208-1522.mbz -C /tmp/azure-mbz-test
-vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$ grep -R "submission_externalstorage" /tmp/azure-mbz-test
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:          <submission_externalstorage>
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:          </submission_externalstorage>
-/tmp/azure-mbz-test/activities/assign_174/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_161/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_161/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_161/assign.xml:        <subplugin_assignsubmission_externalstorage_submission>
-/tmp/azure-mbz-test/activities/assign_161/assign.xml:        </subplugin_assignsubmission_externalstorage_submission>
-vraj@GGSG-LPT-446:/var/www/moodle/public/mod/assign/submission/externalstorage/tmp/bkp$
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::putLeaseAsyncImpl(): Implicitly marking parameter $accessCondition as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 652
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::updatePageBlobPagesAsyncImpl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 743
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listContainers(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 835
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listContainersAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 848
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 919
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 936
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 984
+
+Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 999
