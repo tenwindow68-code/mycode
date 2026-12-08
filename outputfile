@@ -1,324 +1,45 @@
-
-Execute adhoc task: core\task\asynchronous_restore_task
-Adhoc task id: 98
-Adhoc task custom data: {"backupid":"f62c676569d1ab3e73b563ee241074d9"}
-... started 16:17:27. Current memory use 35.3 MB.
-Processing asynchronous restore for id: f62c676569d1ab3e73b563ee241074d9
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerPropertiesAsyncImpl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 462
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::putLeaseAsyncImpl(): Implicitly marking parameter $accessCondition as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 652
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::updatePageBlobPagesAsyncImpl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 743
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listContainers(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 835
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listContainersAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 848
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 919
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 936
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 984
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 999
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1056
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1073
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1090
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1108
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerAcl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1126
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getContainerAclAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1144
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setContainerAcl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1229
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setContainerAclAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1249
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setContainerMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1323
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setContainerMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1342
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobTier(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1407
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobTierAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1426
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listBlobs(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1482
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listBlobsAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1497
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createPageBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1605
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createPageBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1637
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createAppendBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1711
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createAppendBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1735
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlockBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1799
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlockBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1832
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createPageBlobFromContent(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1881
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createPageBlobFromContentAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1912
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlockBlobBySingleUploadAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 1989
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlockBlobByMultipleUploadAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2059
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::uploadPageBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2191
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::clearBlobPages(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2320
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::clearBlobPagesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2350
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobPages(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2382
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobPagesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2414
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobBlock(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2462
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobBlockAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2498
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::appendBlock(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2553
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::appendBlockAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2580
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobBlockHeader(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2666
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::commitBlobBlocks(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2747
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::commitBlobBlocksAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2781
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listBlobBlocks(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2911
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listBlobBlocksAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 2939
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlobProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3010
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlobPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3033
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlobMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3094
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlobMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3113
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listPageBlobRanges(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3181
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listPageBlobRangesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3205
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listPageBlobRangesDiff(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3234
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listPageBlobRangesDiffAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3270
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::listPageBlobRangesAsyncImpl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3304
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3397
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3420
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3538
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::setBlobMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3564
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::saveBlobToFile(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3634
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::saveBlobToFileAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3662
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3703
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::getBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3723
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::undeleteBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3807
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::undeleteBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3826
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3889
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::deleteBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3912
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobSnapshot(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 3982
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::createBlobSnapshotAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4005
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::copyBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4072
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::copyBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4106
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::copyBlobFromURL(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4150
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::copyBlobFromURLAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4183
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::abortCopy(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4276
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::abortCopyAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4302
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::acquireLease(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4389
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::acquireLeaseAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4424
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::changeLease(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4470
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::changeLeaseAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4499
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::renewLease(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4535
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::renewLeaseAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4561
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::releaseLease(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4597
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::releaseLeaseAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4619
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::breakLease(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4653
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::breakLeaseAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4680
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::addOptionalAccessConditionHeader(): Implicitly marking parameter $accessConditions as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4711
-
-Deprecated: MicrosoftAzure\Storage\Blob\BlobRestProxy::addOptionalSourceAccessConditionHeader(): Implicitly marking parameter $accessConditions as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/BlobRestProxy.php on line 4745
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getServiceProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 56
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getServicePropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 67
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setServiceProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 79
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getServiceStats(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 94
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getServiceStatsAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 106
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setServicePropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 121
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listContainers(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 135
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listContainersAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 145
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 159
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 174
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::deleteContainer(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 189
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::deleteContainerAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 202
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 217
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 232
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 247
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 263
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerAcl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 279
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getContainerAclAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 295
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setContainerAcl(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 311
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setContainerAclAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 329
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setContainerMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 346
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setContainerMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 363
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listBlobs(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 379
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listBlobsAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 394
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createPageBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 415
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createPageBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 440
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createAppendBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 459
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createAppendBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 478
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlockBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 500
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlockBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 526
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createPageBlobFromContent(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 547
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createPageBlobFromContentAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 570
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::clearBlobPages(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 591
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::clearBlobPagesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 614
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobPages(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 634
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobPagesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 658
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobBlock(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 681
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobBlockAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 710
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::appendBlock(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 730
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::appendBlockAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 749
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::commitBlobBlocks(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 776
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::commitBlobBlocksAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 804
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listBlobBlocks(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 830
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listBlobBlocksAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 856
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlobProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 873
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlobPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 890
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlobMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 907
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlobMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 924
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listPageBlobRanges(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 942
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listPageBlobRangesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 961
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listPageBlobRangesDiff(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 988
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::listPageBlobRangesDiffAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1017
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobTier(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1035
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobTierAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1052
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobProperties(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1069
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobPropertiesAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1086
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobMetadata(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1104
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::setBlobMetadataAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1123
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::saveBlobToFile(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1144
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::saveBlobToFileAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1165
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::undeleteBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1183
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::undeleteBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1200
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1218
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::getBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1236
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::deleteBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1257
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::deleteBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1278
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobSnapshot(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1295
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::createBlobSnapshotAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1315
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::copyBlob(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1334
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::copyBlobAsync(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1361
-
-Deprecated: MicrosoftAzure\Storage\Blob\Internal\IBlob::copyBlobFromURL(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /var/www/moodle/vendor/microsoft/azure-storage-blob/src/Blob/Internal/IBlob.php on line 1388
+"submission_externalstorage" \
+/tmp/azure-mbz-test/activities/assign_161/assign.xml
+48-        <timestarted>$@NULL@$</timestarted>
+49-        <status>new</status>
+50-        <groupid>0</groupid>
+51-        <attemptnumber>0</attemptnumber>
+52-        <latest>1</latest>
+53:        <subplugin_assignsubmission_externalstorage_submission>
+54:        </subplugin_assignsubmission_externalstorage_submission>
+55-        <subplugin_assignsubmission_file_submission>
+56-        </subplugin_assignsubmission_file_submission>
+57-        <subplugin_assignsubmission_onlinetext_submission>
+58-        </subplugin_assignsubmission_onlinetext_submission>
+59-      </submission>
+60-      <submission id="609">
+61-        <userid>1761</userid>
+62-        <timecreated>1795079793</timecreated>
+63-        <timemodified>1795079793</timemodified>
+64-        <timestarted>$@NULL@$</timestarted>
+65-        <status>new</status>
+66-        <groupid>0</groupid>
+67-        <attemptnumber>0</attemptnumber>
+68-        <latest>1</latest>
+69:        <subplugin_assignsubmission_externalstorage_submission>
+70:        </subplugin_assignsubmission_externalstorage_submission>
+71-        <subplugin_assignsubmission_file_submission>
+72-        </subplugin_assignsubmission_file_submission>
+73-        <subplugin_assignsubmission_onlinetext_submission>
+74-        </subplugin_assignsubmission_onlinetext_submission>
+75-      </submission>
+76-    </submissions>
+77-    <grades>
+78-    </grades>
+79-    <marks>
+80-    </marks>
+81-    <plugin_configs>
+82-      <plugin_config id="490">
+83-        <plugin>file</plugin>
+84-        <subtype>assignsubmission</subtype>
+85-        <name>enabled</name>
+86-        <value>0</value>
+87-      </plugin_config>
+88-      <plugin_config id="491">
+89-        <plugin>comments</plugin>
+90-        <subtype>assignsubmission</subtype>
