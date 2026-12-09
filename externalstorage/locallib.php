@@ -399,8 +399,12 @@ public function get_form_elements(
             return false;
         }
 
-        $storagekey = "course_{$courseid}/assign_{$assignmentid}" .
-            "/submission_{$submissionid}/{$randomname}";
+       $storagekey = azure_blob_storage::build_submission_blob_name(
+    $courseid,
+    $assignmentid,
+    $submissionid,
+    $randomname
+);
 
         // Preserve old metadata until new upload succeeds.
         $oldrecord = $this->get_file_submission($submissionid);
