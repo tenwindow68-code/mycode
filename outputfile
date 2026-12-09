@@ -1,32 +1,20 @@
-Server Time: Wed, 09 Dec 2026 11:22:32 +0530
-
-Execute adhoc task: core\task\asynchronous_restore_task
-Adhoc task id: 108
-Adhoc task custom data: {"backupid":"feba0185068a9da9c34b32528d3c2f69"}
-... started 11:22:32. Current memory use 35.3 MB.
-Processing asynchronous restore for id: feba0185068a9da9c34b32528d3c2f69
-
-
-++ Azure Blob restore failed for submission 670: error/Invalid Azure blob path ++
-* line 107 of /public/mod/assign/submission/externalstorage/backup/moodle2/restore_assignsubmission_externalstorage_subplugin.class.php: call to debugging()
-* line 137 of /public/backup/util/plan/restore_structure_step.class.php: call to restore_assignsubmission_externalstorage_subplugin->process_assignsubmission_externalstorage_submission()
-* line 123 of /public/backup/util/helper/restore_structure_parser_processor.class.php: call to restore_structure_step->process()
-* line 178 of /public/backup/util/xml/parser/processors/grouped_parser_processor.class.php: call to restore_structure_parser_processor->dispatch_chunk()
-* line 111 of /public/backup/util/helper/restore_structure_parser_processor.class.php: call to grouped_parser_processor->postprocess_chunk()
-* line 148 of /public/backup/util/xml/parser/processors/simplified_parser_processor.class.php: call to restore_structure_parser_processor->postprocess_chunk()
-* line 92 of /public/backup/util/xml/parser/processors/progressive_parser_processor.class.php: call to simplified_parser_processor->process_chunk()
-* line 188 of /public/backup/util/xml/parser/progressive_parser.class.php: call to progressive_parser_processor->receive_chunk()
-* line 276 of /public/backup/util/xml/parser/progressive_parser.class.php: call to progressive_parser->publish()
-* line 0 of : call to progressive_parser->end_tag()
-* line 177 of /public/backup/util/xml/parser/progressive_parser.class.php: call to xml_parse()
-* line 156 of /public/backup/util/xml/parser/progressive_parser.class.php: call to progressive_parser->parse()
-* line 110 of /public/backup/util/plan/restore_structure_step.class.php: call to progressive_parser->process()
-* line 199 of /public/backup/util/plan/base_task.class.php: call to restore_structure_step->execute()
-* line 233 of /public/backup/moodle2/restore_activity_task.class.php: call to base_task->execute()
-* line 191 of /public/backup/util/plan/base_plan.class.php: call to restore_activity_task->execute()
-* line 176 of /public/backup/util/plan/restore_plan.class.php: call to base_plan->execute()
-* line 434 of /public/backup/controller/restore_controller.class.php: call to restore_plan->execute()
-* line 76 of /public/lib/classes/task/asynchronous_restore_task.php: call to restore_controller->execute_plan()
-* line 521 of /public/lib/classes/cron.php: call to core\task\asynchronous_restore_task->execute()
+dhoc task failed: core\task\asynchronous_backup_task,error/baseelementincorrectfinalorattribute
+Backtrace:
+* line 344 of /public/backup/util/structure/backup_nested_element.class.php: call to base_final_element->find_element_by_path()
+* line 330 of /public/backup/util/structure/backup_nested_element.class.php: call to backup_nested_element->find_element()
+* line 324 of /public/backup/util/structure/backup_nested_element.class.php: call to backup_nested_element->convert_sql_params()
+* line 213 of /public/backup/util/structure/backup_nested_element.class.php: call to backup_nested_element->convert_table_params()
+* line 100 of /public/mod/assign/submission/externalstorage/backup/moodle2/backup_assignsubmission_externalstorage_subplugin.class.php: call to backup_nested_element->set_source_table()
+* line 60 of /public/backup/moodle2/backup_subplugin.class.php: call to backup_assignsubmission_externalstorage_subplugin->define_submission_subplugin_structure()
+* line 247 of /public/backup/util/plan/backup_structure_step.class.php: call to backup_subplugin->define_subplugin_structure()
+* line 243 of /public/mod/assign/backup/moodle2/backup_assign_stepslib.php: call to backup_structure_step->add_subplugin_structure()
+* line 95 of /public/backup/util/plan/backup_structure_step.class.php: call to backup_assign_activity_structure_step->define_structure()
+* line 199 of /public/backup/util/plan/base_task.class.php: call to backup_structure_step->execute()
+* line 242 of /public/backup/moodle2/backup_activity_task.class.php: call to base_task->execute()
+* line 191 of /public/backup/util/plan/base_plan.class.php: call to backup_activity_task->execute()
+* line 145 of /public/backup/util/plan/backup_plan.class.php: call to base_plan->execute()
+* line 567 of /public/backup/controller/backup_controller.class.php: call to backup_plan->execute()
+* line 70 of /public/lib/classes/task/asynchronous_backup_task.php: call to backup_controller->execute_plan()
+* line 521 of /public/lib/classes/cron.php: call to core\task\asynchronous_backup_task->execute()
 * line 300 of /public/lib/classes/cron.php: call to core\cron::run_inner_adhoc_task()
 * line 174 of /admin/cli/adhoc_task.php: call to core\cron::run_adhoc_tasks()
