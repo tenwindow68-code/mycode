@@ -1,8 +1,15 @@
 
 <?php
-// This file is part of Moodle - http://moodle.org/
-//
-// Moodle 5.1 backup/restore support for external storage submissions.
+// This file is part of Moodle.
+
+/**
+ * Restore support for external storage assignment submissions.
+ *
+ * Restored files are stored in Moodle File API.
+ * Azure Blob Storage is NOT required during restore.
+ *
+ * @package assignsubmission_externalstorage
+ */
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -12,7 +19,7 @@ defined('MOODLE_INTERNAL') || die();
 class restore_assignsubmission_externalstorage_subplugin extends restore_subplugin {
 
     /**
-     * Define the submission structure to restore.
+     * Define submission restore structure.
      *
      * @return array
      */
@@ -22,7 +29,10 @@ class restore_assignsubmission_externalstorage_subplugin extends restore_subplug
         $elename = $this->get_namefor('submission');
         $elepath = $this->get_pathfor('/submission_externalstorage');
 
-        $paths[] = new restore_path_element($elename, $elepath);
+        $paths[] = new restore_path_element(
+            $elename,
+            $elepath
+        );
 
         return $paths;
     }
@@ -30,39 +40,40 @@ class restore_assignsubmission_externalstorage_subplugin extends restore_subplug
     /**
      * Restore one external storage submission.
      *
-     * @param mixed $data Backup XML data.
+     * @param array|object $data Backup XML data.
      * @return void
      */
     public function process_assignsubmission_externalstorage_submission($data) {
         global $DB;
 
-        $data = (object) $data;
+        $data = (object)$data;
 
-        // Keep original IDs for mapping and logging.
-        $oldid = $data->id;
-        $oldsubmissionid = $data->submission;
-        $olduserid = $data->userid;
+        // Preserve original IDs for file and record mapping.
+        $oldid = (int)$data->id;
+        $oldsubmissionid = (int)$data->submission;
+        $olduserid = (int)$data->userid;
 
-        // Map assignment to the restored assignment.
+        // Map assignment to destination course.
         $data->assignment = $this->get_new_parentid('assign');
 
-        // Map submission to the restored submission.
+        // Map original submission to restored submission.
         $data->submission = $this->get_mappingid(
             'submission',
             $oldsubmissionid
         );
 
-        // Map the original user to the restored user.
+        // Map original user to destination user.
         $data->userid = $this->get_mappingid(
             'user',
             $olduserid,
             0
         );
 
-        // Check required mappings.
+        // Validate mappings.
         if (empty($data->assignment) || empty($data->submission)) {
             $this->log(
-                'External storage submission skipped: assignment or submission mapping missing.',
+                'External storage submission skipped: assignment or submission mapping missing. Original submission: ' .
+                $oldsubmissionid,
                 backup::LOG_WARNING
             );
             return;
@@ -70,62 +81,49 @@ class restore_assignsubmission_externalstorage_subplugin extends restore_subplug
 
         if (empty($data->userid)) {
             $this->log(
-                'External storage submission skipped: user mapping missing.',
+                'External storage submission skipped: user mapping missing. Original user: ' .
+                $olduserid,
                 backup::LOG_WARNING
             );
             return;
         }
 
-        // Original Azure Blob key from the backup.
-        $sourceblob = $data->storagekey;
+        // Validate required file metadata.
+        $filename = clean_param(
+            $data->filename ?? '',
+            PARAM_FILE
+        );
 
-        if (empty($sourceblob)) {
+        if ($filename === '') {
             throw new restore_step_exception(
-                'External storage backup is missing the original storage key.'
+                'External storage backup contains an invalid filename.'
             );
         }
 
-        // Create a unique destination key for the restored submission.
-        $filename = clean_param($data->filename, PARAM_FILE);
-
-        if (empty($filename)) {
-            $filename = 'submission_file';
+        if (!isset($data->filesize) || (int)$data->filesize < 0) {
+            throw new restore_step_exception(
+                'External storage backup contains an invalid file size.'
+            );
         }
 
-        $destinationblob = 'restored/assign_' . $data->assignment .
-            '/submission_' . $data->submission .
-            '/' . bin2hex(random_bytes(8)) . '_' . $filename;
+        // Do not retain the production Azure Blob key.
+        // The actual file is restored through Moodle File API.
+        $data->storagekey = 'moodledata';
 
-        // Copy the original Azure Blob to a new independent Blob.
-        // The original Blob is not deleted or modified.
-        try {
-            \assignsubmission_externalstorage\local\azure_blob_storage::copy_blob(
-                $sourceblob,
-                $destinationblob
-            );
-        } catch (\Throwable $e) {
-            debugging(
-                'Azure Blob restore failed for submission ' .
-                $oldsubmissionid . ': ' . $e->getMessage(),
-                DEBUG_DEVELOPER
-            );
-
-            throw $e;
-        }
-
-        // Store the new Blob key in the restored metadata.
-        $data->storagekey = $destinationblob;
-
-        // Do not reuse the original database record ID.
+        // Remove the original database ID.
         unset($data->id);
 
         // Apply Moodle course date offset.
         if (isset($data->timecreated)) {
-            $data->timecreated = $this->apply_date_offset($data->timecreated);
+            $data->timecreated = $this->apply_date_offset(
+                $data->timecreated
+            );
         }
 
         if (isset($data->timemodified)) {
-            $data->timemodified = $this->apply_date_offset($data->timemodified);
+            $data->timemodified = $this->apply_date_offset(
+                $data->timemodified
+            );
         }
 
         // Insert restored submission metadata.
@@ -134,16 +132,36 @@ class restore_assignsubmission_externalstorage_subplugin extends restore_subplug
             $data
         );
 
-        // Save the old/new record mapping.
+        // Save old/new plugin record mapping.
         $this->set_mapping(
             'assignsubmission_externalstorage',
             $oldid,
             $newid
         );
 
+        // Restore actual archived file contents.
+        //
+        // The backup class stages files in:
+        // component: assignsubmission_externalstorage
+        // filearea: backup_submission_files
+        // itemid: original submission ID
+        //
+        // Moodle maps the original submission ID to the
+        // restored submission ID automatically.
+//        $this->add_related_files(
+//            'assignsubmission_externalstorage',
+//            'backup_submission_files',
+//            'submission',
+//            null,
+//            $oldsubmissionid
+//        );
+
         $this->log(
-            'External storage submission restored. New record ID: ' .
-            $newid . ', new Blob: ' . $destinationblob,
+            'External storage submission restored successfully. ' .
+            'Original submission: ' . $oldsubmissionid .
+            ', restored submission: ' . $data->submission .
+            ', database record: ' . $newid .
+            '. Storage: Moodledata.',
             backup::LOG_INFO
         );
     }

@@ -2,8 +2,10 @@
 <?php
 // Download assignment submissions from Azure Blob Storage.
 
-//require_once(__DIR__ . '/classes/local/azure_blob_storage.php');
 require_once(__DIR__ . '/../../../../config.php');
+
+require_once(__DIR__ . '/classes/local/azure_blob_storage.php');
+
 use assignsubmission_externalstorage\local\azure_blob_storage;
 
 $submissionid = required_param('submissionid', PARAM_INT);
@@ -40,9 +42,10 @@ $context = context_module::instance($cm->id);
 
 require_capability('mod/assign:view', $context);
 
-// Allow the owner or a user with grading permission.
+// Allow submission owner or grading user.
 if (!has_capability('mod/assign:grade', $context) &&
-        (int)$submission->userid !== (int)$USER->id) {
+    (int)$submission->userid !== (int)$USER->id) {
+
     throw new required_capability_exception(
         $context,
         'mod/assign:view',
@@ -59,39 +62,29 @@ $record = $DB->get_record(
     MUST_EXIST
 );
 
-// Validate the server-generated storage key.
-$validkey =
-    preg_match(
-        '#^course_[0-9]+/assign_[0-9]+/submission_[0-9]+/[a-f0-9]{32}\.blob$#D',
-        $record->storagekey
-    ) ||
-    preg_match(
-        '#^restored/assign_[0-9]+/submission_[0-9]+/[a-f0-9]{16}_[A-Za-z0-9._-]+$#D',
-        $record->storagekey
-    );
-
-if (!$validkey) {
-    error_log('AZURE DOWNLOAD: Invalid storage key: ' . $record->storagekey);
+// Validate old and category-based storage keys.
+if (!azure_blob_storage::is_valid_blob_name($record->storagekey)) {
     throw new moodle_exception('filenotfound');
 }
-if (headers_sent($sentfile, $sentline)) {
-    error_log(
-        "AZURE DOWNLOAD: Headers already sent at "
-        . $sentfile . ":" . $sentline
-    );
+
+// Validate filename.
+$filename = clean_filename($record->filename);
+
+if ($filename === '') {
+    throw new moodle_exception('filenotfound');
 }
-// Get Azure blob as a stream.
+
+// Check Azure download.
 try {
-//    $stream = azure_blob_storage::download($record->storagekey);
-$stream = \assignsubmission_externalstorage\local\azure_blob_storage::download(
-    $record->storagekey
-);
-} 
-catch (\Throwable $e) {
-//    debugging(
-//        'Azure assignment download failed: ' . $e->getMessage(),
-//        DEBUG_DEVELOPER
-//    );
+
+    $stream = azure_blob_storage::download($record->storagekey);
+
+} catch (\Throwable $e) {
+
+    error_log(
+        'Azure assignment download failed: ' . $e->getMessage()
+    );
+
     throw new moodle_exception('filenotfound');
 }
 
@@ -99,7 +92,7 @@ if (!is_resource($stream)) {
     throw new moodle_exception('filenotfound');
 }
 
-// Create a temporary file outside the public web directory.
+// Create temporary file outside public web directory.
 $tempdir = $CFG->tempdir;
 
 if (!is_dir($tempdir) || !is_writable($tempdir)) {
@@ -113,50 +106,66 @@ if ($tempfile === false) {
     fclose($stream);
     throw new moodle_exception('filenotfound');
 }
+// Set restrictive permissions on temporary file.
+if (!chmod($tempfile, 0600)) {
+    fclose($stream);
+    @unlink($tempfile);
+    throw new moodle_exception('cannotcreatetempfile');
+}
 
-// Copy Azure stream into temporary file.
+// Open temporary destination.
 $destination = fopen($tempfile, 'wb');
 
 if ($destination === false) {
     fclose($stream);
     @unlink($tempfile);
-    throw new moodle_exception('filenotfound');
+    throw new moodle_exception('cannotcreatetempfile');
 }
 
+// Copy Azure stream.
 try {
+
     $copied = stream_copy_to_stream($stream, $destination);
+
 } catch (\Throwable $e) {
+
     $copied = false;
+
+    error_log('Azure stream copy failed: ' . $e->getMessage());
+
 } finally {
+
     fclose($stream);
     fclose($destination);
 }
 
+// Verify downloaded file.
 if ($copied === false ||
-        (int)$copied !== (int)$record->filesize ||
-        !is_readable($tempfile)) {
+    (int)$copied !== (int)$record->filesize ||
+    !is_readable($tempfile)) {
+
     @unlink($tempfile);
+
     throw new moodle_exception('filenotfound');
 }
 
-// Set safe file permissions.
-@chmod($tempfile, 0600);
-
-// Remove temporary file after Moodle finishes sending it.
+// Remove temporary file after download finishes.
 register_shutdown_function(static function() use ($tempfile) {
+
     if (is_file($tempfile)) {
         @unlink($tempfile);
     }
+
 });
 
 // Determine MIME type.
 $mimetype = !empty($record->mimetype)
     ? $record->mimetype
-    : get_mimetype_for_sending($record->filename);
+    : get_mimetype_for_sending($filename);
 
-// Allow browser preview for selected file types.
+// Allow browser preview for selected extensions.
 $extension = strtolower(
-    pathinfo($record->filename, PATHINFO_EXTENSION)
+    pathinfo($filename, PATHINFO_EXTENSION)
 );
 
 $inlineextensions = [
@@ -180,26 +189,15 @@ $openinline = in_array(
     true
 );
 
-// Stream the temporary file to the browser.
-// Student-submitted content is not processed by Moodle filters.
-// Check unexpected output before file download.
-$buffer = ob_get_contents();
-
-if ($buffer !== false && strlen($buffer) > 0) {
-    error_log('AZURE DOWNLOAD BUFFER: ' .
-        bin2hex(substr($buffer, 0, 200)));
-}
-
-// Check whether headers have already been sent.
-if (headers_sent($file, $line)) {
-    error_log("HEADERS ALREADY SENT: $file:$line");
-}
+// Clear accidental output buffers.
 if (ob_get_level() > 0) {
     ob_clean();
 }
+
+// Send file to browser.
 send_file(
     $tempfile,
-    clean_filename($record->filename),
+    $filename,
     0,
     0,
     false,

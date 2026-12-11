@@ -399,8 +399,12 @@ public function get_form_elements(
             return false;
         }
 
-        $storagekey = "course_{$courseid}/assign_{$assignmentid}" .
-            "/submission_{$submissionid}/{$randomname}";
+       $storagekey = azure_blob_storage::build_submission_blob_name(
+    $courseid,
+    $assignmentid,
+    $submissionid,
+    $randomname
+);
 
         // Preserve old metadata until new upload succeeds.
         $oldrecord = $this->get_file_submission($submissionid);
@@ -584,94 +588,124 @@ public function get_form_elements(
     /**
      * Remove a submission file.
      */
-    public function remove(stdClass $submission) {
-        global $DB;
+    
+/**
+ * Remove an assignment submission file.
+ *
+ * @param stdClass $submission Submission object.
+ * @return bool
+ */
+public function remove(stdClass $submission) {
+    global $DB;
 
-        $record = $this->get_file_submission(
-            (int)$submission->id
-        );
+    $record = $this->get_file_submission(
+        (int)$submission->id
+    );
 
-        if (!$record) {
-            return true;
-        }
+    if (!$record) {
+        return true;
+    }
 
-        $path = $this->get_absolute_path(
-            $record->storagekey
-        );
+    // Delete physical file before deleting database metadata.
+    if (!$this->delete_submission_storage_file($record)) {
+        return false;
+    }
 
-        try {
-            if ($path && is_file($path)) {
-                if (!unlink($path)) {
-                    return false;
-                }
-            } else {
-                azure_blob_storage::delete(
-                    $record->storagekey
-                );
-            }
-        } catch (\Throwable $e) {
+    $DB->delete_records(
+        'assignsubmission_externalstorage',
+        ['id' => $record->id]
+    );
+
+    return true;
+}
+
+
+    /**
+     * Delete all files belonging to an assignment.
+     */
+    
+/**
+ * Delete all submission files belonging to an assignment.
+ *
+ * @return bool
+ */
+public function delete_instance() {
+    global $DB;
+
+    $assignmentid = (int)$this->assignment
+        ->get_course_module()->instance;
+
+    $records = $DB->get_records(
+        'assignsubmission_externalstorage',
+        ['assignment' => $assignmentid]
+    );
+
+    // Delete each file from its actual storage backend.
+    foreach ($records as $record) {
+        if (!$this->delete_submission_storage_file($record)) {
             debugging(
-                'Submission deletion failed: ' .
-                    $e->getMessage(),
+                'Could not delete submission file. Record ID: ' .
+                $record->id,
                 DEBUG_DEVELOPER
             );
 
             return false;
         }
+    }
 
-        $DB->delete_records(
+    // Delete database records only after file cleanup succeeds.
+    $DB->delete_records(
+        'assignsubmission_externalstorage',
+        ['assignment' => $assignmentid]
+    );
+
+    return true;
+}
+
+    
+/**
+ * Delete a submission file from its actual storage backend.
+ *
+ * @param stdClass $record Submission metadata.
+ * @return bool
+ */
+private function delete_submission_storage_file(stdClass $record): bool {
+    global $DB;
+
+    // Restored submission: delete from Moodle File API.
+    if ($record->storagekey === 'moodledata') {
+        $cm = $this->assignment->get_course_module();
+        $context = context_module::instance($cm->id);
+
+        get_file_storage()->delete_area_files(
+            $context->id,
             'assignsubmission_externalstorage',
-            ['id' => $record->id]
+            'submission_files',
+            (int)$record->submission
         );
 
         return true;
     }
 
-    /**
-     * Delete all files belonging to an assignment.
-     */
-    public function delete_instance() {
-        global $DB;
+    // Legacy local filesystem storage.
+    $path = $this->get_absolute_path($record->storagekey);
 
-        $assignmentid = (int)$this->assignment
-            ->get_course_module()->instance;
-
-        $records = $DB->get_records(
-            'assignsubmission_externalstorage',
-            ['assignment' => $assignmentid]
-        );
-
-        foreach ($records as $record) {
-            $path = $this->get_absolute_path(
-                $record->storagekey
-            );
-
-            try {
-                if ($path && is_file($path)) {
-                    if (!unlink($path)) {
-                        return false;
-                    }
-                } else {
-                    azure_blob_storage::delete(
-                        $record->storagekey
-                    );
-                }
-            } catch (\Throwable $e) {
-                debugging(
-                    'Assignment file cleanup failed: ' .
-                        $e->getMessage(),
-                    DEBUG_DEVELOPER
-                );
-
-                return false;
-            }
-        }
-
-        $DB->delete_records(
-            'assignsubmission_externalstorage',
-            ['assignment' => $assignmentid]
-        );
-
-        return true;
+    if ($path && is_file($path)) {
+        return unlink($path);
     }
+
+    // Existing Azure submission.
+    try {
+        azure_blob_storage::delete($record->storagekey);
+        return true;
+    } catch (\Throwable $e) {
+        debugging(
+            'External storage deletion failed: ' . $e->getMessage(),
+            DEBUG_DEVELOPER
+        );
+
+        return false;
+    }
+}
+
 }

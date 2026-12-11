@@ -7,9 +7,6 @@ defined('MOODLE_INTERNAL') || die();
 /**
  * Backup structure for Azure external-storage submissions.
  *
- * Stores submission metadata and the original Azure Blob key.
- * The actual Blob content is not included in the MBZ.
- *
  * @package assignsubmission_externalstorage
  */
 class backup_assignsubmission_externalstorage_subplugin
@@ -60,8 +57,12 @@ class backup_assignsubmission_externalstorage_subplugin
             ]
         );
 
-        // Do not call annotate_files().
-        // Actual files remain in Azure Blob Storage.
+        // Include Moodle File API files associated with this submission.
+        $submissionelement->annotate_files(
+            'assignsubmission_externalstorage',
+            'backup_submission_files',
+            'submission'
+        );
 
         return $subplugin;
     }
